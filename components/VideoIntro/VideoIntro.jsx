@@ -38,7 +38,7 @@ export default function VideoIntro({
   const fgVideoRef = useRef(null)
   const soundBtnRef = useRef(null)
   const userMutedRef = useRef(false)
-  const pausedByScrollRef = useRef(false)
+  const windowBlurredRef = useRef(false)
 
   const [isMuted, setIsMuted] = useState(false)
   const [isReady, setIsReady] = useState(false)
@@ -46,6 +46,14 @@ export default function VideoIntro({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
 
   useEntranceAnimation(containerRef)
+
+  const isHeroInAudioZone = useCallback(() => {
+    const el = containerRef.current
+    if (!el) return true
+    const rect = el.getBoundingClientRect()
+    const vh = window.innerHeight || 800
+    return rect.bottom > vh * 0.45 && rect.top <= vh * 0.5
+  }, [])
 
   useEffect(() => {
     const desktopMq = window.matchMedia('(min-width: 768px)')
@@ -77,14 +85,19 @@ export default function VideoIntro({
     }
   }, [])
 
-  // Video readiness + unmuted-first autoplay start (falls back cleanly if browser blocks audio before first gesture)
+  // Strict-Mode-safe playback coordinator: unmuted-first on landing,
+  // pauses when scrolling past hero or leaving tab/window, and pauses cleanly on unmount.
   useEffect(() => {
     const fg = fgVideoRef.current
-    if (!fg) return undefined
+    const container = containerRef.current
+    if (!fg || !container) return undefined
 
+    let cancelled = false
     let gestureCleanup = () => {}
 
-    const handleLoaded = () => setIsReady(true)
+    const handleLoaded = () => {
+      if (!cancelled) setIsReady(true)
+    }
     fg.addEventListener('canplay', handleLoaded)
     fg.addEventListener('loadeddata', handleLoaded)
 
@@ -97,91 +110,135 @@ export default function VideoIntro({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     if (reducedNow) {
-      if (!fg.paused) {
-        fg.pause()
-      }
+      if (!fg.paused) fg.pause()
       return () => {
+        cancelled = true
         fg.removeEventListener('canplay', handleLoaded)
         fg.removeEventListener('loadeddata', handleLoaded)
       }
     }
 
-    fg.muted = userMutedRef.current
-    const playPromise = fg.play()
-    if (playPromise && typeof playPromise.then === 'function') {
-      playPromise
-        .then(() => {
-          setIsMuted(fg.muted)
-        })
-        .catch(() => {
-          fg.muted = true
-          setIsMuted(true)
-          fg.play()?.catch(() => {})
+    const shouldPlayNow = () =>
+      document.visibilityState === 'visible' &&
+      !windowBlurredRef.current &&
+      isHeroInAudioZone()
 
-          const unlockOnGesture = (e) => {
-            if (soundBtnRef.current && soundBtnRef.current.contains(e.target)) {
-              gestureCleanup()
-              return
-            }
-            gestureCleanup()
-            if (userMutedRef.current) return
-            fg.muted = false
-            setIsMuted(false)
-            if (fg.paused) {
-              fg.play()?.catch(() => {})
-            }
-          }
-
-          window.addEventListener('pointerdown', unlockOnGesture, { capture: true })
-          window.addEventListener('keydown', unlockOnGesture, { capture: true })
-          gestureCleanup = () => {
-            window.removeEventListener('pointerdown', unlockOnGesture, { capture: true })
-            window.removeEventListener('keydown', unlockOnGesture, { capture: true })
-          }
-        })
-    }
-
-    return () => {
+    const attachGestureUnlock = () => {
       gestureCleanup()
-      fg.removeEventListener('canplay', handleLoaded)
-      fg.removeEventListener('loadeddata', handleLoaded)
-    }
-  }, [videoSrc, prefersReducedMotion])
+      const unlockOnGesture = (e) => {
+        if (soundBtnRef.current && soundBtnRef.current.contains(e.target)) {
+          gestureCleanup()
+          return
+        }
+        gestureCleanup()
+        if (cancelled || userMutedRef.current) return
+        fg.muted = false
+        setIsMuted(false)
+        if (fg.paused && shouldPlayNow()) {
+          fg.play()?.catch(() => {})
+        }
+      }
 
-  // Pause video when hero scrolls off-screen so audio does not keep playing below the fold
-  useEffect(() => {
-    const container = containerRef.current
-    const fg = fgVideoRef.current
-    if (!container || !fg) return undefined
+      window.addEventListener('pointerdown', unlockOnGesture, { capture: true })
+      window.addEventListener('touchend', unlockOnGesture, { capture: true })
+      window.addEventListener('keydown', unlockOnGesture, { capture: true })
+      window.addEventListener('click', unlockOnGesture, { capture: true })
+
+      gestureCleanup = () => {
+        window.removeEventListener('pointerdown', unlockOnGesture, { capture: true })
+        window.removeEventListener('touchend', unlockOnGesture, { capture: true })
+        window.removeEventListener('keydown', unlockOnGesture, { capture: true })
+        window.removeEventListener('click', unlockOnGesture, { capture: true })
+      }
+    }
+
+    const attemptPlay = () => {
+      if (cancelled || !shouldPlayNow()) return
+      fg.muted = userMutedRef.current
+      const playPromise = fg.play()
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (cancelled) return
+            setIsMuted(fg.muted)
+          })
+          .catch((err) => {
+            if (cancelled) return
+            if (err && err.name === 'AbortError') return
+            // Browser blocked unmuted autoplay before first user gesture: keep visuals smooth
+            // and immediately enable audio on the visitor's first interaction.
+            fg.muted = true
+            setIsMuted(true)
+            fg.play()?.catch(() => {})
+            attachGestureUnlock()
+          })
+      }
+    }
+
+    const syncPlayback = () => {
+      if (cancelled) return
+      if (shouldPlayNow()) {
+        if (fg.paused) {
+          attemptPlay()
+        }
+      } else if (!fg.paused) {
+        fg.pause()
+      }
+    }
+
+    const handleVisibility = () => {
+      if (document.visibilityState !== 'visible') {
+        if (!fg.paused) fg.pause()
+      } else {
+        windowBlurredRef.current = false
+        syncPlayback()
+      }
+    }
+
+    const handleBlur = () => {
+      windowBlurredRef.current = true
+      if (!fg.paused) fg.pause()
+    }
+
+    const handleFocus = () => {
+      windowBlurredRef.current = false
+      syncPlayback()
+    }
+
+    const handlePageHide = () => {
+      if (!fg.paused) fg.pause()
+    }
+
+    attemptPlay()
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0]
-        if (!entry) return
-
-        if (!entry.isIntersecting) {
-          if (!fg.paused) {
-            fg.pause()
-            pausedByScrollRef.current = true
-          }
-        } else if (pausedByScrollRef.current && !prefersReducedMotion) {
-          pausedByScrollRef.current = false
-          fg.muted = userMutedRef.current
-          fg.play()
-            ?.then(() => setIsMuted(fg.muted))
-            .catch(() => {
-              fg.muted = true
-              setIsMuted(true)
-              fg.play()?.catch(() => {})
-            })
-        }
-      },
-      { threshold: 0.08 }
+      () => syncPlayback(),
+      { threshold: [0, 0.25, 0.45, 0.65] }
     )
-
     observer.observe(container)
-    return () => observer.disconnect()
-  }, [prefersReducedMotion])
+
+    window.addEventListener('scroll', syncPlayback, { passive: true })
+    window.addEventListener('resize', syncPlayback, { passive: true })
+    document.addEventListener('visibilitychange', handleVisibility)
+    window.addEventListener('blur', handleBlur)
+    window.addEventListener('focus', handleFocus)
+    window.addEventListener('pagehide', handlePageHide)
+
+    return () => {
+      cancelled = true
+      gestureCleanup()
+      observer.disconnect()
+      fg.removeEventListener('canplay', handleLoaded)
+      fg.removeEventListener('loadeddata', handleLoaded)
+      window.removeEventListener('scroll', syncPlayback)
+      window.removeEventListener('resize', syncPlayback)
+      document.removeEventListener('visibilitychange', handleVisibility)
+      window.removeEventListener('blur', handleBlur)
+      window.removeEventListener('focus', handleFocus)
+      window.removeEventListener('pagehide', handlePageHide)
+      if (!fg.paused) fg.pause()
+    }
+  }, [videoSrc, prefersReducedMotion, isHeroInAudioZone])
 
   const handleCanPlay = useCallback(() => setIsReady(true), [])
 
@@ -225,7 +282,7 @@ export default function VideoIntro({
           muted={isMuted}
           loop
           playsInline
-          preload="none"
+          preload="metadata"
           onCanPlay={handleCanPlay}
           data-anim="video"
           aria-label={`${firstName} ${lastName} — introduction video`}
