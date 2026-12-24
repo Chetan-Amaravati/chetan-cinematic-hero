@@ -46,7 +46,7 @@ export default function VideoIntro({
   posterSrc = '/videos/chetan-hero-poster.jpg',
   firstName = 'Chetan',
   lastName = 'Amaravati',
-  role = 'Java full stack developer. I build REST APIs with Spring Boot and FastAPI, React front ends, and the databases behind them.',
+  role = 'Full stack developer working in Java and Python. I build REST APIs with Spring Boot and FastAPI, React front ends, and the databases behind them.',
   resumePath = '/Chetan_Amaravati_Resume.pdf',
   resumeFileName = 'Chetan_Amaravati_Resume.pdf',
   nextSectionId = 'about',

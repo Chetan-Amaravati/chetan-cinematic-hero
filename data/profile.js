@@ -12,7 +12,7 @@ export const profile = {
     lastName: 'Amaravati',
     role: 'Java Full Stack Developer',
     heroLine:
-      'Java full stack developer. I build REST APIs with Spring Boot and FastAPI, React front ends, and the databases behind them.',
+      'Full stack developer working in Java and Python. I build REST APIs with Spring Boot and FastAPI, React front ends, and the databases behind them.',
     summary:
       "I'm a Java Full Stack Developer with a B.E. in Artificial Intelligence and Data Science. I build full-stack web applications and REST APIs using Java, Spring Boot, React.js, Python and SQL. I enjoy solving problems, learning new technologies and creating applications that are efficient and easy to use.",
     email: 'chetanamaravati07@gmail.com',
