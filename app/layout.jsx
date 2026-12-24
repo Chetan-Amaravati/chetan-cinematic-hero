@@ -106,6 +106,12 @@ export default function RootLayout({ children }) {
       className={`${bricolage.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
     >
       <head>
+        <link
+          rel="preload"
+          as="image"
+          href={profile.identity.posterSrc}
+          fetchPriority="high"
+        />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"

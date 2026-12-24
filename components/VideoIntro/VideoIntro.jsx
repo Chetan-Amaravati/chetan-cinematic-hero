@@ -57,7 +57,7 @@ export default function VideoIntro({
   const [isDesktop, setIsDesktop] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
 
-  useEntranceAnimation(containerRef, isReady)
+  useEntranceAnimation(containerRef)
 
   useEffect(() => {
     const desktopMq = window.matchMedia('(min-width: 768px)')
@@ -88,42 +88,47 @@ export default function VideoIntro({
     }
   }, [])
 
-  // Video readiness + non-reduced autoplay start
+  // Video readiness + non-reduced autoplay start after hydration (works with preload="none")
   useEffect(() => {
     const fg = fgVideoRef.current
-    if (!fg) return
+    if (!fg) return undefined
 
-    const markReady = () => {
-      setIsReady(true)
-      if (!prefersReducedMotion && !userPausedRef.current) {
-        const playPromise = fg.play()
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise
-            .then(() => {
-              setIsPlaying(true)
-              setShowSoundHint(true)
-            })
-            .catch(() => {
-              setIsPlaying(false)
-            })
-        }
-      }
-    }
+    const handleLoaded = () => setIsReady(true)
+    fg.addEventListener('canplay', handleLoaded)
+    fg.addEventListener('loadeddata', handleLoaded)
 
     if (fg.readyState >= 2) {
-      markReady()
-    } else {
-      const fallbackTimer = setTimeout(() => setIsReady(true), 600)
-      fg.addEventListener('canplay', markReady)
-      fg.addEventListener('loadeddata', markReady)
-      return () => {
-        clearTimeout(fallbackTimer)
-        fg.removeEventListener('canplay', markReady)
-        fg.removeEventListener('loadeddata', markReady)
+      setIsReady(true)
+    }
+
+    const reducedNow =
+      prefersReducedMotion ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (reducedNow) {
+      if (!fg.paused) {
+        fg.pause()
+      }
+      setIsPlaying(false)
+      setShowSoundHint(false)
+    } else if (!userPausedRef.current) {
+      const playPromise = fg.play()
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            setIsPlaying(true)
+            setShowSoundHint(true)
+          })
+          .catch(() => {
+            setIsPlaying(false)
+          })
       }
     }
 
-    return undefined
+    return () => {
+      fg.removeEventListener('canplay', handleLoaded)
+      fg.removeEventListener('loadeddata', handleLoaded)
+    }
   }, [videoSrc, prefersReducedMotion])
 
   // Auto-hide the sound hint after 4.5 seconds
@@ -209,7 +214,7 @@ export default function VideoIntro({
           muted={isMuted}
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           onCanPlay={handleCanPlay}
           data-anim="video"
           aria-label={`${firstName} ${lastName} — introduction video`}

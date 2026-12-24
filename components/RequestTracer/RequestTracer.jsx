@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import styles from './RequestTracer.module.css'
 
-export default function RequestTracer({ trace }) {
+export default function RequestTracer({ trace, headingLevel = 'h4' }) {
   const headingId = useId()
+  const HeadingTag = headingLevel === 'h3' ? 'h3' : 'h4'
   const [stepIndex, setStepIndex] = useState(0)
   const [activeScenarioId, setActiveScenarioId] = useState(null)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -158,9 +159,9 @@ export default function RequestTracer({ trace }) {
     <div className={styles.tracer} aria-labelledby={headingId}>
       <div className={styles.topBar}>
         <div>
-          <h4 id={headingId} className={styles.title}>
+          <HeadingTag id={headingId} className={styles.title}>
             {trace.title}
-          </h4>
+          </HeadingTag>
           <p className={styles.disclaimer}>{trace.disclaimer}</p>
         </div>
 

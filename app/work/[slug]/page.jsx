@@ -126,7 +126,7 @@ export default async function CaseStudyPage({ params }) {
           />
           {trace ? (
             <div className={styles.tracerWrap}>
-              <RequestTracer trace={trace} />
+              <RequestTracer trace={trace} headingLevel="h3" />
             </div>
           ) : null}
         </section>

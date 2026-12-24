@@ -14,7 +14,6 @@
   overflow: hidden;
   isolation: isolate;
   background-color: var(--hero-bg);
-  opacity: 0;
 }
 
 .fgVideo {
@@ -74,7 +73,6 @@
 
 .nameInner {
   display: block;
-  opacity: 0;
   will-change: transform;
 }
 
@@ -86,7 +84,6 @@
   font-size: clamp(0.98rem, 1.3vw, 1.125rem);
   line-height: 1.55;
   color: rgba(242, 239, 233, 0.92);
-  opacity: 0;
 }
 
 .ctaRow {
@@ -95,7 +92,6 @@
   align-items: center;
   gap: 0.75rem;
   margin-top: 0.35rem;
-  opacity: 0;
 }
 
 .primaryCta,
@@ -141,7 +137,6 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  opacity: 0;
 }
 
 .controlButton {
@@ -219,7 +214,6 @@
   background: none;
   border: none;
   cursor: pointer;
-  opacity: 0;
 }
 
 .scrollTrack {
