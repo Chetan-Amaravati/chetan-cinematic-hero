@@ -62,16 +62,17 @@ export default function useEntranceAnimation(containerRef) {
             opacity: 0,
             y: -24,
             ease: 'none',
+            immediateRender: false,
           },
           0
         )
         .to(
-          '[data-anim="name-inner"]',
+          '[data-anim="name-block"]',
           {
             opacity: 0,
-            yPercent: -50,
-            stagger: 0.03,
+            y: -30,
             ease: 'none',
+            immediateRender: false,
           },
           0
         )
@@ -81,6 +82,7 @@ export default function useEntranceAnimation(containerRef) {
             opacity: 0.25,
             scale: 0.97,
             ease: 'none',
+            immediateRender: false,
           },
           0
         )

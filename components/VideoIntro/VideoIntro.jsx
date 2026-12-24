@@ -225,7 +225,7 @@ export default function VideoIntro({
         {isDesktop && isReady && !prefersReducedMotion ? <CinematicLayer /> : null}
 
         <div className={styles.content}>
-          <h1 className={styles.name}>
+          <h1 className={styles.name} data-anim="name-block">
             <span className={styles.nameLine}>
               <span className={styles.nameInner} data-anim="name-inner">
                 {firstName}

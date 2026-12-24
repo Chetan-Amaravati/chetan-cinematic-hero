@@ -54,7 +54,7 @@ export default function CinematicLayer() {
     }
 
     const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches
-    const PARTICLE_COUNT = 120
+    const PARTICLE_COUNT = 54
 
     let width = mount.clientWidth || window.innerWidth
     let height = mount.clientHeight || window.innerHeight
@@ -86,9 +86,14 @@ export default function CinematicLayer() {
 
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       const ix = i * 3
-      const x = (Math.random() - 0.5) * 18
-      const y = (Math.random() - 0.5) * 10
+      let x = (Math.random() - 0.5) * 18
+      let y = (Math.random() - 0.5) * 10
       const z = (Math.random() - 0.5) * 9 - 2
+
+      // Keep the center portrait zone clear so the realistic video stays crisp
+      if (Math.abs(x) < 3.6 && y > -2.2 && y < 3.4) {
+        x = x >= 0 ? 3.8 + Math.random() * 5.2 : -3.8 - Math.random() * 5.2
+      }
 
       positions[ix] = x
       positions[ix + 1] = y
@@ -98,15 +103,15 @@ export default function CinematicLayer() {
       basePositions[ix + 2] = z
 
       phases[i] = Math.random() * Math.PI * 2
-      speeds[i] = 0.12 + Math.random() * 0.22
-      amplitudes[i] = 0.3 + Math.random() * 0.7
+      speeds[i] = 0.1 + Math.random() * 0.18
+      amplitudes[i] = 0.25 + Math.random() * 0.55
 
       const c = paletteColors[Math.floor(Math.random() * paletteColors.length)]
       colors[ix] = c.r
       colors[ix + 1] = c.g
       colors[ix + 2] = c.b
 
-      sizes[i] = Math.random() * 2.2 + 0.6
+      sizes[i] = Math.random() * 1.4 + 0.5
     }
 
     const geometry = new THREE.BufferGeometry()
@@ -115,11 +120,11 @@ export default function CinematicLayer() {
     geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1))
 
     const material = new THREE.PointsMaterial({
-      size: 0.52,
+      size: 0.26,
       map: bokehTexture,
       vertexColors: true,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.26,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,
