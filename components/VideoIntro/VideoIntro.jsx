@@ -9,38 +9,6 @@ const CinematicLayer = dynamic(() => import('./CinematicLayer'), {
   ssr: false,
 })
 
-const SoundOffIcon = () => (
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
-    <path d="M4 9v6h4l5 5V4L8 9H4z" />
-    <path d="M16.5 9.4l1.4-1.4L20 10.1 22.1 8l1.4 1.4L21.4 11.5l2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1-2.1-2.1z" />
-  </svg>
-)
-
-const SoundOnIcon = () => (
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
-    <path d="M4 9v6h4l5 5V4L8 9H4z" />
-    <path d="M16.5 12a4.5 4.5 0 0 0-2.3-3.93v7.86A4.5 4.5 0 0 0 16.5 12z" />
-    <path d="M14.2 4.45v2.06c2.87.99 4.8 3.7 4.8 6.99s-1.93 6-4.8 6.99v2.06C18.05 21.44 21 17.06 21 12s-2.95-9.44-6.8-10.55z" />
-  </svg>
-)
-
-const ReplayIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width="17"
-    height="17"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <polyline points="1 4 1 10 7 10" />
-    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-  </svg>
-)
-
 export default function VideoIntro({
   videoSrc = '/videos/chetan-hero.mp4',
   posterSrc = '/videos/chetan-hero-poster.jpg',
@@ -53,13 +21,9 @@ export default function VideoIntro({
 }) {
   const containerRef = useRef(null)
   const fgVideoRef = useRef(null)
-  const soundBtnRef = useRef(null)
-  const userMutedRef = useRef(false)
   const windowBlurredRef = useRef(false)
   const hasEndedRef = useRef(false)
 
-  const [isMuted, setIsMuted] = useState(false)
-  const [hasEnded, setHasEnded] = useState(false)
   const [isReady, setIsReady] = useState(false)
   const [isDesktop, setIsDesktop] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
@@ -85,12 +49,7 @@ export default function VideoIntro({
       if (reduced) {
         setIsReady(true)
         const fg = fgVideoRef.current
-        if (fg) {
-          if (!fg.paused) fg.pause()
-          fg.muted = true
-        }
-        userMutedRef.current = true
-        setIsMuted(true)
+        if (fg && !fg.paused) fg.pause()
       }
     }
 
@@ -104,8 +63,8 @@ export default function VideoIntro({
     }
   }, [])
 
-  // Strict-Mode-safe playback coordinator: unmuted-first on landing,
-  // pauses when scrolling past hero or leaving tab/window, and pauses cleanly on unmount.
+  // Play strictly once with audio ON (no mute fallback, no loop).
+  // Pauses cleanly when scrolling past hero or leaving tab/window, and resumes until ended.
   useEffect(() => {
     const fg = fgVideoRef.current
     const container = containerRef.current
@@ -151,55 +110,41 @@ export default function VideoIntro({
       !windowBlurredRef.current &&
       isHeroInAudioZone()
 
-    const attachGestureUnlock = () => {
+    const attachGestureRetry = () => {
       gestureCleanup()
-      const unlockOnGesture = (e) => {
-        if (soundBtnRef.current && soundBtnRef.current.contains(e.target)) {
-          gestureCleanup()
-          return
-        }
+      const playOnFirstGesture = () => {
         gestureCleanup()
-        if (cancelled || userMutedRef.current || hasEndedRef.current) return
+        if (cancelled || hasEndedRef.current) return
+        if (!shouldPlayNow()) return
         fg.muted = false
-        setIsMuted(false)
-        if (fg.paused && shouldPlayNow()) {
-          fg.play()?.catch(() => {})
-        }
+        fg.play()?.catch(() => {})
       }
 
-      window.addEventListener('pointerdown', unlockOnGesture, { capture: true })
-      window.addEventListener('touchend', unlockOnGesture, { capture: true })
-      window.addEventListener('keydown', unlockOnGesture, { capture: true })
-      window.addEventListener('click', unlockOnGesture, { capture: true })
+      window.addEventListener('pointerdown', playOnFirstGesture, { capture: true })
+      window.addEventListener('touchend', playOnFirstGesture, { capture: true })
+      window.addEventListener('keydown', playOnFirstGesture, { capture: true })
+      window.addEventListener('click', playOnFirstGesture, { capture: true })
 
       gestureCleanup = () => {
-        window.removeEventListener('pointerdown', unlockOnGesture, { capture: true })
-        window.removeEventListener('touchend', unlockOnGesture, { capture: true })
-        window.removeEventListener('keydown', unlockOnGesture, { capture: true })
-        window.removeEventListener('click', unlockOnGesture, { capture: true })
+        window.removeEventListener('pointerdown', playOnFirstGesture, { capture: true })
+        window.removeEventListener('touchend', playOnFirstGesture, { capture: true })
+        window.removeEventListener('keydown', playOnFirstGesture, { capture: true })
+        window.removeEventListener('click', playOnFirstGesture, { capture: true })
       }
     }
 
     const attemptPlay = () => {
       if (cancelled || !shouldPlayNow()) return
-      fg.muted = userMutedRef.current
+      fg.muted = false
       const playPromise = fg.play()
       if (playPromise && typeof playPromise.then === 'function') {
-        playPromise
-          .then(() => {
-            if (cancelled) return
-            setIsMuted(fg.muted)
-          })
-          .catch((err) => {
-            if (cancelled) return
-            if (err && err.name === 'AbortError') return
-            // Browser blocked unmuted autoplay before first user gesture: keep visuals smooth
-            // and immediately enable audio on the visitor's first interaction.
-            fg.muted = true
-            setIsMuted(true)
-            fg.play()?.catch(() => {})
-            attachGestureUnlock()
-          })
+        playPromise.catch((err) => {
+          if (cancelled) return
+          if (err && err.name === 'AbortError') return
+          // Browser policy blocked unmuted autoplay before the first user interaction.
+          // Stay unmuted on the poster frame and start once with audio on first interaction.
+          attachGestureRetry()
+        })
       }
     }
 
@@ -242,7 +187,6 @@ export default function VideoIntro({
       if (!fg.paused) fg.pause()
     }
 
-    // Fallback in case storage/event missed
     const fallbackTimer = introComplete
       ? null
       : setTimeout(() => {
@@ -292,41 +236,6 @@ export default function VideoIntro({
 
   const handleEnded = useCallback(() => {
     hasEndedRef.current = true
-    setHasEnded(true)
-  }, [])
-
-  const toggleSound = useCallback(() => {
-    const fg = fgVideoRef.current
-    if (!fg) {
-      const next = !userMutedRef.current
-      userMutedRef.current = next
-      setIsMuted(next)
-      return
-    }
-
-    if (hasEndedRef.current || fg.ended) {
-      hasEndedRef.current = false
-      setHasEnded(false)
-      userMutedRef.current = false
-      fg.currentTime = 0
-      fg.muted = false
-      setIsMuted(false)
-      fg.play()?.catch(() => {})
-      return
-    }
-
-    if (fg.paused) {
-      userMutedRef.current = false
-      fg.muted = false
-      setIsMuted(false)
-      fg.play()?.catch(() => {})
-      return
-    }
-
-    const nextMuted = !fg.muted
-    userMutedRef.current = nextMuted
-    fg.muted = nextMuted
-    setIsMuted(nextMuted)
   }, [])
 
   const scrollToNext = useCallback(() => {
@@ -343,7 +252,6 @@ export default function VideoIntro({
           className={styles.fgVideo}
           src={videoSrc}
           poster={posterSrc}
-          muted={isMuted}
           playsInline
           preload="metadata"
           onCanPlay={handleCanPlay}
@@ -386,28 +294,6 @@ export default function VideoIntro({
               Download resume
             </a>
           </div>
-        </div>
-
-        <div className={styles.controls} data-anim="controls">
-          <button
-            ref={soundBtnRef}
-            type="button"
-            className={styles.controlButton}
-            onClick={toggleSound}
-            aria-label={hasEnded ? 'Replay' : isMuted ? 'Play sound' : 'Pause sound'}
-            aria-pressed={!hasEnded && !isMuted}
-          >
-            {hasEnded ? (
-              <ReplayIcon />
-            ) : isMuted ? (
-              <SoundOffIcon />
-            ) : (
-              <SoundOnIcon />
-            )}
-            <span className={styles.controlLabel}>
-              {hasEnded ? 'Replay' : isMuted ? 'Play sound' : 'Pause sound'}
-            </span>
-          </button>
         </div>
 
         <button

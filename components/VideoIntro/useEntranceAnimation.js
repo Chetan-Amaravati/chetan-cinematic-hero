@@ -57,7 +57,7 @@ export default function useEntranceAnimation(containerRef) {
           },
         })
         .to(
-          '[data-anim="role"], [data-anim="cta"], [data-anim="controls"], [data-anim="scroll"]',
+          '[data-anim="role"], [data-anim="cta"], [data-anim="scroll"]',
           {
             opacity: 0,
             y: -24,
