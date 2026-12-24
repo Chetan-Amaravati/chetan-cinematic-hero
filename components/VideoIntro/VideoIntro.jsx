@@ -110,26 +110,27 @@ export default function VideoIntro({
       !windowBlurredRef.current &&
       isHeroInAudioZone()
 
-    const attachGestureRetry = () => {
+    const attachGestureUnmute = () => {
       gestureCleanup()
-      const playOnFirstGesture = () => {
+      const unmuteOnGesture = () => {
         gestureCleanup()
         if (cancelled || hasEndedRef.current) return
-        if (!shouldPlayNow()) return
         fg.muted = false
-        fg.play()?.catch(() => {})
+        if (fg.paused && shouldPlayNow()) {
+          fg.play()?.catch(() => {})
+        }
       }
 
-      window.addEventListener('pointerdown', playOnFirstGesture, { capture: true })
-      window.addEventListener('touchend', playOnFirstGesture, { capture: true })
-      window.addEventListener('keydown', playOnFirstGesture, { capture: true })
-      window.addEventListener('click', playOnFirstGesture, { capture: true })
+      window.addEventListener('pointerdown', unmuteOnGesture, { capture: true })
+      window.addEventListener('touchend', unmuteOnGesture, { capture: true })
+      window.addEventListener('keydown', unmuteOnGesture, { capture: true })
+      window.addEventListener('click', unmuteOnGesture, { capture: true })
 
       gestureCleanup = () => {
-        window.removeEventListener('pointerdown', playOnFirstGesture, { capture: true })
-        window.removeEventListener('touchend', playOnFirstGesture, { capture: true })
-        window.removeEventListener('keydown', playOnFirstGesture, { capture: true })
-        window.removeEventListener('click', playOnFirstGesture, { capture: true })
+        window.removeEventListener('pointerdown', unmuteOnGesture, { capture: true })
+        window.removeEventListener('touchend', unmuteOnGesture, { capture: true })
+        window.removeEventListener('keydown', unmuteOnGesture, { capture: true })
+        window.removeEventListener('click', unmuteOnGesture, { capture: true })
       }
     }
 
@@ -141,9 +142,11 @@ export default function VideoIntro({
         playPromise.catch((err) => {
           if (cancelled) return
           if (err && err.name === 'AbortError') return
-          // Browser policy blocked unmuted autoplay before the first user interaction.
-          // Stay unmuted on the poster frame and start once with audio on first interaction.
-          attachGestureRetry()
+          // Chrome/Safari block unmuted autoplay before the first user gesture on an untouched tab.
+          // Start playback immediately so the video is never stuck paused, and unmute on first interaction.
+          fg.muted = true
+          fg.play()?.catch(() => {})
+          attachGestureUnmute()
         })
       }
     }
