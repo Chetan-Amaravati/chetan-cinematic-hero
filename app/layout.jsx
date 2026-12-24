@@ -1,29 +1,32 @@
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import Header from '@/components/Header/Header'
+import CommandPalette from '@/components/CommandPalette/CommandPalette'
 import Footer from '@/components/Footer/Footer'
+import { profile } from '@/data/profile'
 import './globals.css'
 
-// Display face — headings & hero stacked name
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
   weight: ['700', '800'],
   variable: '--font-display',
 })
 
-// Body face — UI and prose
 const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-body',
 })
 
-// Monospace face — endpoints, class names, HTTP status codes
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '700'],
   variable: '--font-mono',
 })
+
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+).replace(/\/$/, '')
 
 const themeInitScript = `
 (function() {
@@ -37,10 +40,61 @@ const themeInitScript = `
 })();
 `
 
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.identity.name,
+  jobTitle: profile.identity.role,
+  description: profile.identity.summary,
+  url: siteUrl,
+  email: `mailto:${profile.identity.email}`,
+  telephone: profile.identity.phone,
+  sameAs: [profile.identity.github, profile.identity.linkedin],
+  worksFor: {
+    '@type': 'Organization',
+    name: profile.experience[0].company,
+  },
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: profile.education[0].institution,
+  },
+  knowsAbout: profile.skillGroups.flatMap((group) => group.items),
+}
+
 export const metadata = {
-  title: 'Chetan N Amaravati — Java Full Stack Developer',
-  description:
-    'Java Full Stack Developer building REST APIs with Spring Boot and FastAPI, React front ends, and MySQL and PostgreSQL databases.',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${profile.identity.name} — ${profile.identity.role}`,
+    template: `%s | ${profile.identity.name}`,
+  },
+  description: profile.identity.summary,
+  keywords: [
+    'Chetan N Amaravati',
+    'Java Full Stack Developer',
+    'Spring Boot',
+    'FastAPI',
+    'React',
+    'MySQL',
+    'PostgreSQL',
+    'AI/ML Engineering',
+  ],
+  authors: [{ name: profile.identity.name, url: profile.identity.github }],
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: siteUrl,
+    siteName: profile.identity.name,
+    title: `${profile.identity.name} — ${profile.identity.role}`,
+    description: profile.identity.summary,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${profile.identity.name} — ${profile.identity.role}`,
+    description: profile.identity.summary,
+  },
 }
 
 export default function RootLayout({ children }) {
@@ -53,6 +107,10 @@ export default function RootLayout({ children }) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
       </head>
       <body>
         <ThemeProvider>
@@ -60,6 +118,7 @@ export default function RootLayout({ children }) {
             Skip to main content
           </a>
           <Header />
+          <CommandPalette />
           <div id="main-content">{children}</div>
           <Footer />
         </ThemeProvider>

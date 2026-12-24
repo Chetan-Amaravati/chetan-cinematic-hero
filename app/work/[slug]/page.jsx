@@ -4,6 +4,7 @@ import { profile } from '@/data/profile'
 import { traces } from '@/data/traces'
 import ArchitectureDiagram from '@/components/ArchitectureDiagram/ArchitectureDiagram'
 import RequestTracer from '@/components/RequestTracer/RequestTracer'
+import ReadingProgress from '@/components/ReadingProgress/ReadingProgress'
 import styles from './page.module.css'
 
 export function generateStaticParams() {
@@ -17,8 +18,15 @@ export async function generateMetadata({ params }) {
     return { title: 'Case Study Not Found' }
   }
   return {
-    title: `${study.title} — Case Study | ${profile.identity.name}`,
+    title: `${study.title} — Case Study`,
     description: study.overview,
+    alternates: {
+      canonical: `/work/${slug}`,
+    },
+    openGraph: {
+      title: `${study.title} — Case Study | ${profile.identity.name}`,
+      description: study.overview,
+    },
   }
 }
 
@@ -36,7 +44,9 @@ export default async function CaseStudyPage({ params }) {
   const otherStudy = profile.caseStudies[otherSlug]
 
   return (
-    <main className={styles.page}>
+    <>
+      <ReadingProgress />
+      <main className={styles.page}>
       <article className="container">
         <div className={styles.topNav}>
           <Link href="/#work" className={styles.backLink}>
@@ -149,5 +159,6 @@ export default async function CaseStudyPage({ params }) {
         ) : null}
       </article>
     </main>
+    </>
   )
 }
