@@ -9,6 +9,12 @@ const CinematicLayer = dynamic(() => import('./CinematicLayer'), {
   ssr: false,
 })
 
+const PlayIcon = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+    <path d="M8 5.5v13l11-6.5-11-6.5z" />
+  </svg>
+)
+
 export default function VideoIntro({
   videoSrc = '/videos/chetan-hero.mp4',
   posterSrc = '/videos/chetan-hero-poster.jpg',
@@ -25,6 +31,7 @@ export default function VideoIntro({
   const hasEndedRef = useRef(false)
 
   const [isReady, setIsReady] = useState(false)
+  const [needsTapToPlay, setNeedsTapToPlay] = useState(false)
   const [isDesktop, setIsDesktop] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
 
@@ -48,6 +55,7 @@ export default function VideoIntro({
       setPrefersReducedMotion(reduced)
       if (reduced) {
         setIsReady(true)
+        setNeedsTapToPlay(false)
         const fg = fgVideoRef.current
         if (fg && !fg.paused) fg.pause()
       }
@@ -63,8 +71,9 @@ export default function VideoIntro({
     }
   }, [])
 
-  // Play strictly once with audio ON (no mute fallback, no loop).
-  // Pauses cleanly when scrolling past hero or leaving tab/window, and resumes until ended.
+  // Play video AND audio together once on every visit & refresh (never muted silently).
+  // If browser autoplay policy requires a user gesture before sound can start, wait at 00:00
+  // on the poster frame and launch video + audio together cleanly on the first interaction.
   useEffect(() => {
     const fg = fgVideoRef.current
     const container = containerRef.current
@@ -96,41 +105,37 @@ export default function VideoIntro({
       }
     }
 
-    let introComplete = false
-    try {
-      introComplete = sessionStorage.getItem('portfolio-intro-seen') === '1'
-    } catch {
-      introComplete = true
-    }
-
     const shouldPlayNow = () =>
-      introComplete &&
       !hasEndedRef.current &&
       document.visibilityState === 'visible' &&
       !windowBlurredRef.current &&
       isHeroInAudioZone()
 
-    const attachGestureUnmute = () => {
+    const attachGestureLaunch = () => {
       gestureCleanup()
-      const unmuteOnGesture = () => {
+      const launchOnGesture = () => {
         gestureCleanup()
         if (cancelled || hasEndedRef.current) return
+        if (!shouldPlayNow()) return
         fg.muted = false
-        if (fg.paused && shouldPlayNow()) {
-          fg.play()?.catch(() => {})
+        const p = fg.play()
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (!cancelled) setNeedsTapToPlay(false)
+          }).catch(() => {})
         }
       }
 
-      window.addEventListener('pointerdown', unmuteOnGesture, { capture: true })
-      window.addEventListener('touchend', unmuteOnGesture, { capture: true })
-      window.addEventListener('keydown', unmuteOnGesture, { capture: true })
-      window.addEventListener('click', unmuteOnGesture, { capture: true })
+      window.addEventListener('pointerdown', launchOnGesture, { capture: true })
+      window.addEventListener('touchend', launchOnGesture, { capture: true })
+      window.addEventListener('keydown', launchOnGesture, { capture: true })
+      window.addEventListener('click', launchOnGesture, { capture: true })
 
       gestureCleanup = () => {
-        window.removeEventListener('pointerdown', unmuteOnGesture, { capture: true })
-        window.removeEventListener('touchend', unmuteOnGesture, { capture: true })
-        window.removeEventListener('keydown', unmuteOnGesture, { capture: true })
-        window.removeEventListener('click', unmuteOnGesture, { capture: true })
+        window.removeEventListener('pointerdown', launchOnGesture, { capture: true })
+        window.removeEventListener('touchend', launchOnGesture, { capture: true })
+        window.removeEventListener('keydown', launchOnGesture, { capture: true })
+        window.removeEventListener('click', launchOnGesture, { capture: true })
       }
     }
 
@@ -139,15 +144,19 @@ export default function VideoIntro({
       fg.muted = false
       const playPromise = fg.play()
       if (playPromise && typeof playPromise.then === 'function') {
-        playPromise.catch((err) => {
-          if (cancelled) return
-          if (err && err.name === 'AbortError') return
-          // Chrome/Safari block unmuted autoplay before the first user gesture on an untouched tab.
-          // Start playback immediately so the video is never stuck paused, and unmute on first interaction.
-          fg.muted = true
-          fg.play()?.catch(() => {})
-          attachGestureUnmute()
-        })
+        playPromise
+          .then(() => {
+            if (cancelled) return
+            gestureCleanup()
+            setNeedsTapToPlay(false)
+          })
+          .catch((err) => {
+            if (cancelled) return
+            if (err && err.name === 'AbortError') return
+            // Do not mute silently: keep video at 00:00 and play video + sound together on first interaction.
+            setNeedsTapToPlay(true)
+            attachGestureLaunch()
+          })
       }
     }
 
@@ -160,11 +169,6 @@ export default function VideoIntro({
       } else if (!fg.paused) {
         fg.pause()
       }
-    }
-
-    const handleIntroDone = () => {
-      introComplete = true
-      attemptPlay()
     }
 
     const handleVisibility = () => {
@@ -190,18 +194,7 @@ export default function VideoIntro({
       if (!fg.paused) fg.pause()
     }
 
-    const fallbackTimer = introComplete
-      ? null
-      : setTimeout(() => {
-          if (!introComplete) {
-            introComplete = true
-            attemptPlay()
-          }
-        }, 1600)
-
-    if (introComplete) {
-      attemptPlay()
-    }
+    attemptPlay()
 
     const observer = new IntersectionObserver(
       () => syncPlayback(),
@@ -209,7 +202,6 @@ export default function VideoIntro({
     )
     observer.observe(container)
 
-    window.addEventListener('portfolio:intro-done', handleIntroDone)
     window.addEventListener('scroll', syncPlayback, { passive: true })
     window.addEventListener('resize', syncPlayback, { passive: true })
     document.addEventListener('visibilitychange', handleVisibility)
@@ -219,12 +211,10 @@ export default function VideoIntro({
 
     return () => {
       cancelled = true
-      if (fallbackTimer) clearTimeout(fallbackTimer)
       gestureCleanup()
       observer.disconnect()
       fg.removeEventListener('canplay', handleLoaded)
       fg.removeEventListener('loadeddata', handleLoaded)
-      window.removeEventListener('portfolio:intro-done', handleIntroDone)
       window.removeEventListener('scroll', syncPlayback)
       window.removeEventListener('resize', syncPlayback)
       document.removeEventListener('visibilitychange', handleVisibility)
@@ -239,6 +229,16 @@ export default function VideoIntro({
 
   const handleEnded = useCallback(() => {
     hasEndedRef.current = true
+    setNeedsTapToPlay(false)
+  }, [])
+
+  const handlePromptClick = useCallback(() => {
+    const fg = fgVideoRef.current
+    if (!fg || hasEndedRef.current) return
+    fg.muted = false
+    fg.play()
+      ?.then(() => setNeedsTapToPlay(false))
+      .catch(() => {})
   }, [])
 
   const scrollToNext = useCallback(() => {
@@ -266,6 +266,18 @@ export default function VideoIntro({
         <div className={styles.gradientOverlay} />
 
         {isDesktop && isReady && !prefersReducedMotion ? <CinematicLayer /> : null}
+
+        {needsTapToPlay && !prefersReducedMotion ? (
+          <button
+            type="button"
+            className={styles.audioPromptBtn}
+            onClick={handlePromptClick}
+            aria-label="Play intro with sound"
+          >
+            <PlayIcon />
+            <span>Play intro with sound</span>
+          </button>
+        ) : null}
 
         <div className={styles.content}>
           <h1 className={styles.name} data-anim="name-block">

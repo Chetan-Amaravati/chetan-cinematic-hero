@@ -21,17 +21,16 @@ Interactive, scroll-driven portfolio for **Chetan N Amaravati** (Java Full Stack
 
 ## Page Structure & Key Features
 
-1. **Opening Intro (`components/IntroSequence/`):** Brief intro curtain with a `Skip intro` button (`Escape` supported; automatically skipped under `prefers-reduced-motion`).
-2. **Video Hero (`components/VideoIntro/`):** Full-bleed HD intro video (`public/videos/chetan-hero.mp4` + `chetan-hero-poster.jpg`) with GSAP title reveal and Three.js ambient particles. Starts automatically once per visit and on refresh (no loop and no mute/pause UI clutter), playing unmuted immediately where permitted by browser policy (or playing visually immediately and unmuting on first interaction if blocked by strict browser autoplay rules), and automatically pauses when scrolled off-screen or switching browser tabs/windows.
-3. **About & 3D Lanyard ID Card (`components/AboutSection/`):** Interactive physics-driven hanging ID card (`chetan.jpeg` via `next/image`) supporting mouse drag, tilt, flip, and keyboard Arrow/Enter controls, paired with summary copy and animated metric counters (`30+`, `35`, `18`, `34`).
-4. **Journey (`components/JourneySection/`):** Chronological timeline for education, TAP EdTech internship (`Jan 2026 – Aug 2026`), and key engineering builds with a scroll-drawn progress rail.
-5. **Skills (`components/PortfolioSections/`):** Categorized stack with bidirectional skill-to-project highlighting.
-6. **Projects & Request Tracers (`components/PortfolioSections/`, `components/RequestTracer/`):**
+1. **Video Hero (`components/VideoIntro/`):** Full-bleed HD intro video (`public/videos/chetan-hero.mp4` + `chetan-hero-poster.jpg`) with GSAP title reveal and Three.js ambient particles. Opens directly into the hero with no intro curtain or skip gate, playing video and unmuted audio together once on every visit and refresh (when a browser blocks zero-click sound before interaction, holds cleanly at `00:00` until first tap/click so video never plays silently), and pauses automatically when scrolling past the hero or switching tabs/windows.
+2. **About & 3D Lanyard ID Card (`components/AboutSection/`):** Interactive physics-driven hanging ID card (`chetan.jpeg` via `next/image`) supporting mouse drag, tilt, flip, and keyboard Arrow/Enter controls, paired with summary copy and animated metric counters (`30+`, `35`, `18`, `34`).
+3. **Journey (`components/JourneySection/`):** Chronological timeline for education, TAP EdTech internship (`Jan 2026 – Aug 2026`), and key engineering builds with a scroll-drawn progress rail.
+4. **Skills (`components/PortfolioSections/`):** Categorized stack with bidirectional skill-to-project highlighting.
+5. **Projects & Request Tracers (`components/PortfolioSections/`, `components/RequestTracer/`):**
    - **Aurum Jewellery Store** & **CareerPilot AI** as pinned desktop scroll stories with interactive code-path request tracers and dedicated `/work/[slug]` case study pages.
    - **FashionStore**, **PeopleDesk HRMS**, and **AI-Based Resume Parser** as 3D tilt cards.
-7. **How I Build (`components/HowIBuild/`):** Interactive 5-stage engineering workflow (`API`, `Database`, `Frontend`, `Testing`, `Deployment`).
-8. **Experience, Education & Achievements (`components/ExperienceSection/`):** TAP EdTech internship details, SDM Institute of Technology B.E. credentials, awards, and certifications.
-9. **Contact, vCard QR & Footer (`components/Contact/`, `components/Footer/`):** Contact form powered by Web3Forms (with `mailto:` fallback), one-click Copy email, scannable `.vcf` QR card (email, GitHub, and LinkedIn), and a multi-column responsive footer.
+6. **How I Build (`components/HowIBuild/`):** Interactive 5-stage engineering workflow (`API`, `Database`, `Frontend`, `Testing`, `Deployment`).
+7. **Experience, Education & Achievements (`components/ExperienceSection/`):** TAP EdTech internship details, SDM Institute of Technology B.E. credentials, awards, and certifications.
+8. **Contact, vCard QR & Footer (`components/Contact/`, `components/Footer/`):** Contact form powered by Web3Forms (with `mailto:` fallback), one-click Copy email, scannable `.vcf` QR card (email, GitHub, and LinkedIn), and a multi-column responsive footer.
 - **Navigation & Accessibility:** Scroll progress bar, active section highlighting, lamp View Transitions Night/Day toggle, Command Palette (`Ctrl/⌘ K`), full keyboard navigation, and reduced-motion support.
 
 ---

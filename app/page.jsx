@@ -1,4 +1,3 @@
-import IntroSequence from '@/components/IntroSequence/IntroSequence'
 import VideoIntro from '@/components/VideoIntro/VideoIntro'
 import AboutSection from '@/components/AboutSection/AboutSection'
 import JourneySection from '@/components/JourneySection/JourneySection'
@@ -18,10 +17,7 @@ export default async function HomePage() {
 
   return (
     <main>
-      {/* 1. Short intro animation with Skip button */}
-      <IntroSequence />
-
-      {/* 2. Video hero */}
+      {/* 1. Video hero (plays once with audio per visit/refresh) */}
       <VideoIntro
         videoSrc={identity.videoSrc}
         posterSrc={identity.posterSrc}
@@ -33,22 +29,22 @@ export default async function HomePage() {
         nextSectionId="about"
       />
 
-      {/* 3. About with 3D hanging lanyard ID card */}
+      {/* 2. About with 3D hanging lanyard ID card */}
       <AboutSection />
 
-      {/* 4. Journey timeline */}
+      {/* 3. Journey timeline */}
       <JourneySection />
 
-      {/* 5. Skills + 6. Projects (Aurum & CareerPilot scroll stories + tilt cards) */}
+      {/* 4. Skills + 5. Projects (Aurum & CareerPilot scroll stories + tilt cards) */}
       <PortfolioSections />
 
-      {/* 7. How I build */}
+      {/* 6. How I build */}
       <HowIBuild />
 
-      {/* 8. Experience, education and achievements */}
+      {/* 7. Experience, education and achievements */}
       <ExperienceSection />
 
-      {/* 9. Contact with photo card, form and QR vCard */}
+      {/* 8. Contact with photo card, form and QR vCard */}
       <ContactSection qrDataUrl={qrDataUrl} vcardString={vcardString} />
     </main>
   )
