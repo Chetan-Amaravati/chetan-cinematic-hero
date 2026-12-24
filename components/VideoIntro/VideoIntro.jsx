@@ -297,12 +297,12 @@ export default function VideoIntro({
           className={styles.scrollIndicator}
           onClick={scrollToNext}
           data-anim="scroll"
-          aria-label="Scroll to work section"
+          aria-label={`Scroll to ${nextSectionId} section`}
         >
           <span className={styles.scrollTrack} aria-hidden="true">
             <span className={styles.scrollPulse} />
           </span>
-          <span className={styles.scrollLabel}>Work</span>
+          <span className={styles.scrollLabel}>{nextSectionId}</span>
         </button>
       </div>
     </section>

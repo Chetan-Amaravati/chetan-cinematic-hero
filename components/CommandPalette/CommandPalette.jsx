@@ -63,23 +63,23 @@ export default function CommandPalette() {
   const items = useMemo(() => {
     const list = [
       {
-        id: 'sec-work',
+        id: 'sec-about',
         group: 'Sections',
-        label: 'Jump to Selected Work',
-        hint: '#work',
+        label: 'Jump to About & 3D ID Card',
+        hint: '#about',
         run: () => {
           closePalette()
-          router.push('/#work')
+          router.push('/#about')
         },
       },
       {
-        id: 'sec-experience',
+        id: 'sec-journey',
         group: 'Sections',
-        label: 'Jump to Experience',
-        hint: '#experience',
+        label: 'Jump to Journey Timeline',
+        hint: '#journey',
         run: () => {
           closePalette()
-          router.push('/#experience')
+          router.push('/#journey')
         },
       },
       {
@@ -93,19 +93,39 @@ export default function CommandPalette() {
         },
       },
       {
-        id: 'sec-education',
+        id: 'sec-work',
         group: 'Sections',
-        label: 'Jump to Achievements & Education',
-        hint: '#education',
+        label: 'Jump to Projects',
+        hint: '#work',
         run: () => {
           closePalette()
-          router.push('/#education')
+          router.push('/#work')
+        },
+      },
+      {
+        id: 'sec-how-i-build',
+        group: 'Sections',
+        label: 'Jump to How I Build',
+        hint: '#how-i-build',
+        run: () => {
+          closePalette()
+          router.push('/#how-i-build')
+        },
+      },
+      {
+        id: 'sec-experience',
+        group: 'Sections',
+        label: 'Jump to Experience, Education & Achievements',
+        hint: '#experience',
+        run: () => {
+          closePalette()
+          router.push('/#experience')
         },
       },
       {
         id: 'sec-contact',
         group: 'Sections',
-        label: 'Jump to Contact',
+        label: 'Jump to Contact & QR vCard',
         hint: '#contact',
         run: () => {
           closePalette()

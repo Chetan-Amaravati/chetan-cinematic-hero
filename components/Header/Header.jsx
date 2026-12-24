@@ -8,10 +8,13 @@ import { useTheme } from '@/components/ThemeProvider'
 import styles from './Header.module.css'
 
 const NAV_LINKS = [
-  { label: 'Work', href: '/#work' },
-  { label: 'Experience', href: '/#experience' },
-  { label: 'Skills', href: '/#skills' },
-  { label: 'Contact', href: '/#contact' },
+  { id: 'about', label: 'About', href: '/#about' },
+  { id: 'journey', label: 'Journey', href: '/#journey' },
+  { id: 'skills', label: 'Skills', href: '/#skills' },
+  { id: 'work', label: 'Work', href: '/#work' },
+  { id: 'how-i-build', label: 'Process', href: '/#how-i-build' },
+  { id: 'experience', label: 'Experience', href: '/#experience' },
+  { id: 'contact', label: 'Contact', href: '/#contact' },
 ]
 
 function LampIcon() {
@@ -84,16 +87,19 @@ function MenuIcon({ open }) {
 export default function Header() {
   const pathname = usePathname()
   const isHome = pathname === '/'
+  const isWorkRoute = pathname?.startsWith('/work/')
   const { theme, toggleTheme, setPaletteOpen } = useTheme()
 
   const [isPastHero, setIsPastHero] = useState(!isHome)
+  const [activeId, setActiveId] = useState(isWorkRoute ? 'work' : '')
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButtonRef = useRef(null)
 
   useEffect(() => {
     if (!isHome) {
       setIsPastHero(true)
-      return
+      setActiveId(isWorkRoute ? 'work' : '')
+      return undefined
     }
 
     const updateHeaderState = () => {
@@ -103,7 +109,6 @@ export default function Header() {
         return
       }
       const rect = heroEl.getBoundingClientRect()
-      // Solid once the hero's bottom enters the top region
       setIsPastHero(rect.bottom <= 96)
     }
 
@@ -114,6 +119,41 @@ export default function Header() {
       window.removeEventListener('scroll', updateHeaderState)
       window.removeEventListener('resize', updateHeaderState)
     }
+  }, [isHome, isWorkRoute])
+
+  // Track active section cleanly across tall pinned sections on scroll
+  useEffect(() => {
+    if (!isHome) return undefined
+
+    let rafId = null
+    const updateActiveSection = () => {
+      rafId = null
+      const threshold = 160
+      let current = ''
+
+      for (const item of NAV_LINKS) {
+        const el = document.getElementById(item.id)
+        if (!el) continue
+        if (el.getBoundingClientRect().top <= threshold) {
+          current = item.id
+        }
+      }
+      setActiveId(current)
+    }
+
+    const onScroll = () => {
+      if (rafId !== null) return
+      rafId = requestAnimationFrame(updateActiveSection)
+    }
+
+    updateActiveSection()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [isHome])
 
   useEffect(() => {
@@ -121,7 +161,7 @@ export default function Header() {
   }, [pathname])
 
   useEffect(() => {
-    if (!menuOpen) return
+    if (!menuOpen) return undefined
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         setMenuOpen(false)
@@ -144,11 +184,21 @@ export default function Header() {
         </Link>
 
         <nav className={styles.desktopNav} aria-label="Primary">
-          {NAV_LINKS.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.navLink}>
-              {item.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const isActive = activeId === item.id && !overHero
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? 'location' : undefined}
+                className={`${styles.navLink} ${
+                  isActive ? styles.navLinkActive : ''
+                }`}
+              >
+                {item.label}
+              </Link>
+            )
+          })}
         </nav>
 
         <div className={styles.actions}>
@@ -210,16 +260,22 @@ export default function Header() {
           aria-label="Mobile navigation"
         >
           <nav className={styles.mobileNav}>
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={styles.mobileLink}
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const isActive = activeId === item.id
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`${styles.mobileLink} ${
+                    isActive ? styles.mobileLinkActive : ''
+                  }`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              )
+            })}
             <a
               href={profile.identity.resumePath}
               download={profile.identity.resumeFileName}

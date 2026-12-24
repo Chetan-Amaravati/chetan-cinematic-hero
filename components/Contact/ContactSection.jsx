@@ -1,18 +1,54 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile } from '@/data/profile'
 import styles from './ContactSection.module.css'
 
-export default function ContactSection() {
-  const { email, phone, phoneHref, linkedin, github } = profile.identity
+gsap.registerPlugin(ScrollTrigger)
 
-  const [name, setName] = useState('')
+export default function ContactSection({ qrDataUrl = '', vcardString = '' }) {
+  const sectionRef = useRef(null)
+  const { name, role, photo, photoAlt, email, phone, phoneHref, linkedin, github } =
+    profile.identity
+
+  const [senderName, setSenderName] = useState('')
   const [senderEmail, setSenderEmail] = useState('')
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState('idle') // idle | sending | sent | failed
   const [errorDetail, setErrorDetail] = useState('')
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    const root = sectionRef.current
+    if (!root) return undefined
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return undefined
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '[data-contact-reveal]',
+        { opacity: 0, y: 22 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: root,
+            start: 'top 80%',
+            once: true,
+          },
+        }
+      )
+    }, root)
+
+    return () => ctx.revert()
+  }, [])
 
   const handleCopyEmail = async () => {
     try {
@@ -22,6 +58,19 @@ export default function ContactSection() {
     } catch {
       setCopied(false)
     }
+  }
+
+  const handleDownloadVCard = () => {
+    if (!vcardString) return
+    const blob = new Blob([vcardString], { type: 'text/vcard;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'Chetan_Amaravati.vcf'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
   }
 
   const handleSubmit = async (event) => {
@@ -42,8 +91,8 @@ export default function ContactSection() {
     try {
       const formData = new FormData(event.currentTarget)
       formData.append('access_key', accessKey)
-      formData.append('subject', `Portfolio message from ${name.trim()}`)
-      formData.append('from_name', name.trim())
+      formData.append('subject', `Portfolio message from ${senderName.trim()}`)
+      formData.append('from_name', senderName.trim())
 
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
@@ -53,7 +102,7 @@ export default function ContactSection() {
 
       if (response.ok && data.success) {
         setStatus('sent')
-        setName('')
+        setSenderName('')
         setSenderEmail('')
         setMessage('')
       } else {
@@ -72,19 +121,40 @@ export default function ContactSection() {
   }
 
   const mailtoFallbackHref = `mailto:${email}?subject=${encodeURIComponent(
-    name.trim() ? `Portfolio message from ${name.trim()}` : 'Portfolio inquiry'
+    senderName.trim()
+      ? `Portfolio message from ${senderName.trim()}`
+      : 'Portfolio inquiry'
   )}&body=${encodeURIComponent(message)}`
 
   return (
-    <section id="contact" className={styles.section}>
+    <section id="contact" ref={sectionRef} className={styles.section}>
       <div className="container">
+        <div className={styles.head} data-contact-reveal="">
+          <h2 className={styles.title}>Contact</h2>
+          <p className={styles.intro}>
+            Open to Java, backend, full-stack, and AI/ML engineering roles.
+            Send a message here, email directly, or scan the QR code to save my contact.
+          </p>
+        </div>
+
         <div className={styles.grid}>
-          <div className={styles.infoColumn}>
-            <h2 className={styles.title}>Contact</h2>
-            <p className={styles.intro}>
-              Open to Java, backend, full-stack, and AI/ML engineering roles.
-              Send a message here or reach out directly.
-            </p>
+          <div className={styles.contactCard} data-contact-reveal="">
+            <div className={styles.profileRow}>
+              <div className={styles.avatarWrap}>
+                <Image
+                  src={photo}
+                  alt={photoAlt}
+                  width={841}
+                  height={926}
+                  sizes="88px"
+                  className={styles.avatar}
+                />
+              </div>
+              <div>
+                <h3 className={styles.cardName}>{name}</h3>
+                <p className={styles.cardRole}>{role}</p>
+              </div>
+            </div>
 
             <div className={styles.directList}>
               <div className={styles.emailRow}>
@@ -126,9 +196,37 @@ export default function ContactSection() {
                 </a>
               </div>
             </div>
+
+            {qrDataUrl ? (
+              <div className={styles.qrBlock}>
+                <div className={styles.qrFrame}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={qrDataUrl}
+                    alt="QR code containing vCard contact details for Chetan N Amaravati"
+                    width={132}
+                    height={132}
+                    className={styles.qrImg}
+                  />
+                </div>
+                <div className={styles.qrCopy}>
+                  <p className={styles.qrTitle}>Scan to save contact</p>
+                  <p className={styles.qrSub}>
+                    Phone, email, GitHub &amp; LinkedIn in vCard format.
+                  </p>
+                  <button
+                    type="button"
+                    className={styles.vcfBtn}
+                    onClick={handleDownloadVCard}
+                  >
+                    Save contact (.vcf)
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
 
-          <div className={styles.formColumn}>
+          <div className={styles.formColumn} data-contact-reveal="">
             <form className={styles.form} onSubmit={handleSubmit}>
               <input
                 type="checkbox"
@@ -148,8 +246,8 @@ export default function ContactSection() {
                   name="name"
                   type="text"
                   required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  value={senderName}
+                  onChange={(e) => setSenderName(e.target.value)}
                   placeholder="Your name"
                   className={styles.input}
                 />

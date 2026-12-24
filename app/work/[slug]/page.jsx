@@ -4,7 +4,6 @@ import { profile } from '@/data/profile'
 import { traces } from '@/data/traces'
 import ArchitectureDiagram from '@/components/ArchitectureDiagram/ArchitectureDiagram'
 import RequestTracer from '@/components/RequestTracer/RequestTracer'
-import ReadingProgress from '@/components/ReadingProgress/ReadingProgress'
 import styles from './page.module.css'
 
 export function generateStaticParams() {
@@ -44,9 +43,7 @@ export default async function CaseStudyPage({ params }) {
   const otherStudy = profile.caseStudies[otherSlug]
 
   return (
-    <>
-      <ReadingProgress />
-      <main className={styles.page}>
+    <main className={styles.page}>
       <article className="container">
         <div className={styles.topNav}>
           <Link href="/#work" className={styles.backLink}>
@@ -159,6 +156,5 @@ export default async function CaseStudyPage({ params }) {
         ) : null}
       </article>
     </main>
-    </>
   )
 }

@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { profile } from '@/data/profile'
 
@@ -8,7 +10,12 @@ export const size = {
 }
 export const contentType = 'image/png'
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const photoBuffer = await readFile(
+    join(process.cwd(), 'public', 'images', 'chetan.jpeg')
+  )
+  const photoDataUrl = `data:image/jpeg;base64,${photoBuffer.toString('base64')}`
+
   return new ImageResponse(
     (
       <div
@@ -18,9 +25,10 @@ export default function OpenGraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#10151F',
+          background:
+            'linear-gradient(145deg, #0D1320 0%, #10151F 55%, #162234 100%)',
           color: '#F2EFE9',
-          padding: '64px 72px',
+          padding: '56px 64px',
           fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
         }}
       >
@@ -43,7 +51,7 @@ export default function OpenGraphImage() {
           <span
             style={{
               fontSize: 18,
-              color: '#A9B0BD',
+              color: '#B0B8C7',
             }}
           >
             github.com/Chetan-Amaravati
@@ -53,29 +61,65 @@ export default function OpenGraphImage() {
         <div
           style={{
             display: 'flex',
-            flexDirection: 'column',
-            gap: '20px',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '44px',
           }}
         >
           <div
             style={{
-              fontSize: 74,
-              fontWeight: 800,
-              lineHeight: 1.02,
-              letterSpacing: '-0.03em',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '18px',
+              maxWidth: '720px',
             }}
           >
-            {profile.identity.name}
+            <div
+              style={{
+                fontSize: 66,
+                fontWeight: 800,
+                lineHeight: 1.02,
+                letterSpacing: '-0.03em',
+              }}
+            >
+              {profile.identity.name}
+            </div>
+            <div
+              style={{
+                fontSize: 25,
+                lineHeight: 1.42,
+                color: '#B0B8C7',
+              }}
+            >
+              {profile.identity.heroLine}
+            </div>
           </div>
+
           <div
             style={{
-              fontSize: 28,
-              lineHeight: 1.4,
-              color: '#A9B0BD',
-              maxWidth: '940px',
+              display: 'flex',
+              width: '240px',
+              height: '264px',
+              borderRadius: '18px',
+              overflow: 'hidden',
+              border: '2px solid rgba(255, 184, 102, 0.55)',
+              backgroundColor: '#1B2434',
+              flexShrink: 0,
             }}
           >
-            {profile.identity.heroLine}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photoDataUrl}
+              alt={profile.identity.name}
+              width={240}
+              height={264}
+              style={{
+                width: '240px',
+                height: '264px',
+                objectFit: 'cover',
+                objectPosition: '50% 18%',
+              }}
+            />
           </div>
         </div>
 
@@ -94,7 +138,7 @@ export default function OpenGraphImage() {
               backgroundColor: '#1B2434',
               border: '1px solid rgba(124, 178, 240, 0.45)',
               color: '#7CB2F0',
-              fontSize: 20,
+              fontSize: 19,
               fontWeight: 600,
             }}
           >
@@ -106,9 +150,9 @@ export default function OpenGraphImage() {
               padding: '12px 20px',
               borderRadius: '8px',
               backgroundColor: '#1B2434',
-              border: '1px solid rgba(255, 184, 102, 0.45)',
-              color: '#FFB866',
-              fontSize: 20,
+              border: '1px solid rgba(56, 212, 184, 0.45)',
+              color: '#38D4B8',
+              fontSize: 19,
               fontWeight: 600,
             }}
           >

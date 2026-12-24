@@ -1,6 +1,9 @@
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/ThemeProvider'
+import AmbientBackground from '@/components/AmbientBackground/AmbientBackground'
 import Header from '@/components/Header/Header'
+import ScrollProgressBar from '@/components/ScrollChrome/ScrollProgressBar'
+import BackToTop from '@/components/ScrollChrome/BackToTop'
 import CommandPalette from '@/components/CommandPalette/CommandPalette'
 import Footer from '@/components/Footer/Footer'
 import { profile } from '@/data/profile'
@@ -46,6 +49,7 @@ const personJsonLd = {
   name: profile.identity.name,
   jobTitle: profile.identity.role,
   description: profile.identity.summary,
+  image: `${siteUrl}${profile.identity.photo}`,
   url: siteUrl,
   email: `mailto:${profile.identity.email}`,
   telephone: profile.identity.phone,
@@ -120,12 +124,15 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <ThemeProvider>
+          <AmbientBackground />
           <a href="#main-content" className="skip-link">
             Skip to main content
           </a>
           <Header />
+          <ScrollProgressBar />
           <CommandPalette />
           <div id="main-content">{children}</div>
+          <BackToTop />
           <Footer />
         </ThemeProvider>
       </body>

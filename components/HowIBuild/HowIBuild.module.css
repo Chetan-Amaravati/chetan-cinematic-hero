@@ -1,0 +1,154 @@
+.section {
+  position: relative;
+  padding-block: var(--section-space);
+  border-top: 1px solid var(--border);
+}
+
+.head {
+  margin-bottom: clamp(2rem, 4vw, 2.75rem);
+}
+
+.title {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+}
+
+.intro {
+  margin-top: 0.65rem;
+  color: var(--muted);
+}
+
+.stepTabs {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.35rem;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.stepBtn {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stepBtn:hover {
+  border-color: var(--lamp);
+}
+
+.stepBtnActive {
+  border-color: var(--lamp);
+  background-color: var(--lamp-soft);
+  box-shadow: var(--glow-lamp);
+}
+
+.stepNum {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  color: var(--lamp);
+  font-weight: 700;
+}
+
+.stepName {
+  font-family: var(--font-display, sans-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.detailCard {
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  box-shadow: var(--card-shadow), var(--glow-monitor);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+
+.detailLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.stageTag {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  color: var(--monitor);
+  font-weight: 700;
+}
+
+.stageHeadline {
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+
+.stageSummary {
+  color: var(--muted);
+}
+
+.detailRight {
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+}
+
+.artifactsTitle {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  color: var(--lamp);
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.artifactsList {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.artifactItem {
+  position: relative;
+  padding-left: 1rem;
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+.artifactItem::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--monitor);
+}
+
+@media (max-width: 900px) {
+  .stepTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detailCard {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .stepTabs {
+    grid-template-columns: 1fr;
+  }
+}

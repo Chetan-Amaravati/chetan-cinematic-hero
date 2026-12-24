@@ -1,0 +1,121 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gutter);
+  background:
+    radial-gradient(ellipse 55% 45% at 22% 24%, rgba(255, 184, 102, 0.16), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 78% 76%, rgba(124, 178, 240, 0.18), transparent 68%),
+    linear-gradient(155deg, #0D1320 0%, #10151F 100%);
+  color: #F2EFE9;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+}
+
+.exiting {
+  transform: translate3d(0, -100%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gridBackdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(124, 178, 240, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 178, 240, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 38rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-sm);
+  color: #FFB866;
+  animation: fadeSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.name {
+  font-family: var(--font-display, sans-serif);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 6vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #F2EFE9;
+  animation: fadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 2px;
+  margin-top: 0.5rem;
+  background-color: rgba(242, 239, 233, 0.16);
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.progressFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #7CB2F0, #38D4B8, #FFB866);
+  transform-origin: 0 50%;
+  animation: barSweep 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.skipBtn {
+  margin-top: 0.65rem;
+  height: 38px;
+  padding-inline: 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 184, 102, 0.5);
+  background-color: rgba(27, 36, 52, 0.75);
+  color: #F2EFE9;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.skipBtn:hover {
+  border-color: #FFB866;
+  color: #FFB866;
+}
+
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes barSweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    display: none;
+  }
+}

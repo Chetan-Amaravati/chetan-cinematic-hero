@@ -24,9 +24,173 @@ export const profile = {
     resumeFileName: 'Chetan_Amaravati_Resume.pdf',
     videoSrc: '/videos/chetan-hero.mp4',
     posterSrc: '/videos/chetan-hero-poster.jpg',
+    photo: '/images/chetan.jpeg',
+    photoAlt: 'Chetan N Amaravati portrait in navy blazer and tie',
     location: 'Bengaluru / Ujire, India',
     todo: '', // TODO(Chetan): Optional availability or relocation note if desired.
   },
+
+  stats: [
+    {
+      id: 'aurum-endpoints',
+      value: 30,
+      suffix: '+',
+      label: 'REST endpoints in Aurum',
+      detail: 'Spring Boot API · 8 JPA entities',
+    },
+    {
+      id: 'careerpilot-endpoints',
+      value: 35,
+      suffix: '',
+      label: 'REST endpoints in CareerPilot AI',
+      detail: 'FastAPI · PostgreSQL · Gemini API',
+    },
+    {
+      id: 'pytest-suite',
+      value: 18,
+      suffix: '',
+      label: 'pytest tests in CareerPilot AI',
+      detail: 'Backend API & parsing checks',
+    },
+    {
+      id: 'vitest-suite',
+      value: 34,
+      suffix: '',
+      label: 'unit tests in PeopleDesk HRMS',
+      detail: 'Payroll, EPF, ESIC & leave rules',
+    },
+  ],
+
+  journey: [
+    {
+      id: 'edu-sdmit',
+      period: '2022 – 2026',
+      kind: 'Education',
+      title: 'SDM Institute of Technology, Ujire',
+      subtitle: 'B.E. in Artificial Intelligence & Data Science · CGPA: 7.70',
+      summary:
+        'Built foundations in Data Structures and Algorithms, OOP, databases, and applied machine learning.',
+      tags: ['Java', 'Python', 'C', 'SQL', 'DSA'],
+    },
+    {
+      id: 'proj-resume-parser',
+      period: 'Mar 2025 – Dec 2025',
+      kind: 'Project',
+      title: 'AI-Based Resume Parser (Team Project)',
+      subtitle: 'Python · NLP · Streamlit · PyMuPDF',
+      summary:
+        'Built an offline parser extracting skills, education, projects, and experience from PDF, DOCX, and TXT with confidence scores.',
+      tags: ['Python', 'NLP', 'PyMuPDF', 'Streamlit'],
+    },
+    {
+      id: 'intern-tap',
+      period: 'Jan 2026 – Present',
+      kind: 'Internship',
+      title: 'TAP EdTech Pvt Ltd (TAP Academy), Bengaluru',
+      subtitle: 'Java Full Stack Developer Intern',
+      summary:
+        'Applied Core Java OOP and built full-stack MVC web apps with JSP, Servlets, JDBC, HTML, CSS, and MySQL.',
+      tags: ['Java', 'JSP', 'Servlets', 'JDBC', 'MySQL'],
+    },
+    {
+      id: 'proj-fashionstore',
+      period: 'Jan 2026 – May 2026',
+      kind: 'Project',
+      title: 'FashionStore E-Commerce',
+      subtitle: 'Java 21 · MVC + DAO · MySQL',
+      summary:
+        'Implemented customer registration, login, Men/Women/Kids collections with size and color variants, cart, and checkout.',
+      tags: ['Java 21', 'JSP', 'Servlets', 'MySQL', 'Maven'],
+    },
+    {
+      id: 'proj-careerpilot',
+      period: 'Jul 2026 – Oct 2026',
+      kind: 'Project',
+      title: 'CareerPilot AI',
+      subtitle: 'FastAPI · PostgreSQL · React 19 · Gemini API',
+      summary:
+        'Delivered 35 REST endpoints for PDF resume versioning, job-description matching, AI mock interviews, and timed quizzes.',
+      tags: ['FastAPI', 'PostgreSQL', 'TypeScript', 'Gemini API'],
+    },
+    {
+      id: 'proj-aurum-peopledesk',
+      period: 'Dec 2026',
+      kind: 'Projects',
+      title: 'Aurum Jewellery Store & PeopleDesk HRMS',
+      subtitle: 'Spring Boot + Razorpay · React + Vite',
+      summary:
+        'Shipped Aurum (30+ endpoints, 8 JPA entities, stateless JWT, Razorpay test checkout) and PeopleDesk HRMS (10 screens, 34 unit tests).',
+      tags: ['Spring Boot', 'JWT', 'MySQL', 'React 19', 'Vitest'],
+    },
+  ],
+
+  howIBuild: [
+    {
+      step: '01',
+      id: 'api',
+      title: 'API',
+      headline: 'Typed contracts, stateless JWT auth, and clean controller boundaries',
+      summary:
+        'I design REST endpoints with Spring Boot (Spring Security + Bean Validation) and FastAPI (Pydantic schemas + dependency-injected auth), separating HTTP handlers from business services.',
+      artifacts: [
+        'Stateless JWT authentication & BCrypt hashing',
+        'Role-based access control for admin routes',
+        'Explicit 400 / 401 / 403 / 404 / 502 error handling',
+      ],
+    },
+    {
+      step: '02',
+      id: 'database',
+      title: 'Database',
+      headline: 'Relational schemas, migrations, and transactional integrity',
+      summary:
+        'I model domain state across MySQL (Spring Data JPA / JDBC DAOs) and PostgreSQL (SQLAlchemy + Alembic), wrapping multi-step updates in transactions so partial writes roll back cleanly.',
+      artifacts: [
+        'Order line-item snapshots & atomic stock checks',
+        'Multi-version resume state in PostgreSQL',
+        'Schema history via Alembic migrations',
+      ],
+    },
+    {
+      step: '03',
+      id: 'frontend',
+      title: 'Frontend',
+      headline: 'Structured React interfaces synced with real API states',
+      summary:
+        'I build storefronts, dashboards, and interactive workflows in React 18/19, TypeScript/JavaScript, and Next.js with clear loading, validation, and empty/error feedback.',
+      artifacts: [
+        'Filtering, sorting, pagination & cart state',
+        'Storefront & admin views with protected routes',
+        'Responsive layouts built around accessible controls',
+      ],
+    },
+    {
+      step: '04',
+      id: 'testing',
+      title: 'Testing',
+      headline: 'Focused automated tests around business rules and API edges',
+      summary:
+        'I verify critical workflows with unit and endpoint tests — mocking external gateways like Razorpay and Gemini while asserting stock, signature, and payroll calculations.',
+      artifacts: [
+        '18 pytest tests across CareerPilot AI routes',
+        '34 Vitest unit tests for PeopleDesk payroll & leave rules',
+        'JUnit + Mockito coverage on checkout & order state',
+      ],
+    },
+    {
+      step: '05',
+      id: 'deployment',
+      title: 'Deployment',
+      headline: 'Containerized backends and cloud-hosted frontends',
+      summary:
+        'I containerize services with Docker, deploy React and Next.js UIs on Vercel, host APIs on Render, and connect managed MySQL (Aiven Cloud) and PostgreSQL instances.',
+      artifacts: [
+        'Dockerized Spring Boot & FastAPI services on Render',
+        'Vercel frontend deployments with env isolation',
+        'Aiven Cloud MySQL & managed PostgreSQL',
+      ],
+    },
+  ],
 
   experience: [
     {
