@@ -11,6 +11,9 @@ import styles from './PortfolioSections.module.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
+const FEATURED_PROJECTS = profile.projects.filter((p) => p.featured)
+const SECONDARY_PROJECTS = profile.projects.filter((p) => !p.featured)
+
 function TiltProjectCard({
   project,
   isHighlighted,
@@ -140,9 +143,6 @@ export default function PortfolioSections() {
     : null
   const activeProjectSkills = new Set(activeProject?.skillsUsed || [])
 
-  const featuredProjects = profile.projects.filter((p) => p.featured)
-  const secondaryProjects = profile.projects.filter((p) => !p.featured)
-
   const toggleSkillLock = (skill) => {
     setLockedSkill((prev) => (prev === skill ? null : skill))
   }
@@ -158,7 +158,7 @@ export default function PortfolioSections() {
     const ctx = gsap.context(() => {
       // Pinned scroll story behavior on desktop viewports
       mm.add('(min-width: 1024px)', () => {
-        featuredProjects.forEach((project) => {
+        FEATURED_PROJECTS.forEach((project) => {
           const pinEl = root.querySelector(`[data-story-pin="${project.slug}"]`)
           const trackEl = root.querySelector(`[data-story-track="${project.slug}"]`)
           if (!pinEl || !trackEl) return
@@ -175,7 +175,7 @@ export default function PortfolioSections() {
       })
 
       // Chapter reveals & active chapter tracking
-      featuredProjects.forEach((project) => {
+      FEATURED_PROJECTS.forEach((project) => {
         const chapters = root.querySelectorAll(`[data-story-chapter="${project.slug}"]`)
         chapters.forEach((chap, idx) => {
           gsap.fromTo(
@@ -198,9 +198,13 @@ export default function PortfolioSections() {
             start: 'top 52%',
             end: 'bottom 45%',
             onEnter: () =>
-              setActiveChapters((prev) => ({ ...prev, [project.slug]: idx })),
+              setActiveChapters((prev) =>
+                prev[project.slug] === idx ? prev : { ...prev, [project.slug]: idx }
+              ),
             onEnterBack: () =>
-              setActiveChapters((prev) => ({ ...prev, [project.slug]: idx })),
+              setActiveChapters((prev) =>
+                prev[project.slug] === idx ? prev : { ...prev, [project.slug]: idx }
+              ),
           })
         })
       })
@@ -228,7 +232,7 @@ export default function PortfolioSections() {
       mm.revert()
       ctx.revert()
     }
-  }, [featuredProjects])
+  }, [])
 
   return (
     <div ref={rootRef}>
@@ -350,7 +354,7 @@ export default function PortfolioSections() {
           </div>
 
           <div className={styles.storyList}>
-            {featuredProjects.map((project, storyIndex) => {
+            {FEATURED_PROJECTS.map((project, storyIndex) => {
               const isHighlighted = matchedProjectSlugs.has(project.slug)
               const isDimmed = Boolean(activeSkill && !isHighlighted)
               const activeChapterIdx = activeChapters[project.slug] || 0
@@ -536,7 +540,7 @@ export default function PortfolioSections() {
           <div className={styles.moreProjectsBlock}>
             <h3 className={styles.moreHeading}>More projects</h3>
             <div className={styles.tiltGrid} data-tilt-grid="">
-              {secondaryProjects.map((project) => {
+              {SECONDARY_PROJECTS.map((project) => {
                 const isHighlighted = matchedProjectSlugs.has(project.slug)
                 const isDimmed = Boolean(activeSkill && !isHighlighted)
                 return (
