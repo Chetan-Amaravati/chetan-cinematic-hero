@@ -273,7 +273,7 @@ export default function VideoIntro({
             type="button"
             className={styles.controlButton}
             onClick={toggleSound}
-            aria-label={isMuted ? 'Play intro sound' : 'Pause intro sound'}
+            aria-label={isMuted ? 'Play sound' : 'Pause sound'}
             aria-pressed={!isMuted}
           >
             {isMuted ? <SoundOffIcon /> : <SoundOnIcon />}
