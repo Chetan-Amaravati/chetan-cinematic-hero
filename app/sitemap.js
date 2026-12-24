@@ -1,9 +1,8 @@
 import { profile } from '@/data/profile'
+import { getSiteUrl } from '@/lib/site-url'
 
 export default function sitemap() {
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-  ).replace(/\/$/, '')
+  const baseUrl = getSiteUrl()
   const now = new Date()
 
   const caseStudyEntries = Object.keys(profile.caseStudies).map((slug) => ({

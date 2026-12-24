@@ -7,6 +7,7 @@ import BackToTop from '@/components/ScrollChrome/BackToTop'
 import CommandPalette from '@/components/CommandPalette/CommandPalette'
 import Footer from '@/components/Footer/Footer'
 import { profile } from '@/data/profile'
+import { getSiteUrl } from '@/lib/site-url'
 import './globals.css'
 
 const bricolage = Bricolage_Grotesque({
@@ -27,9 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-mono',
 })
 
-const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-).replace(/\/$/, '')
+const siteUrl = getSiteUrl()
 
 const themeInitScript = `
 (function() {
