@@ -24,6 +24,23 @@ const SoundOnIcon = () => (
   </svg>
 )
 
+const ReplayIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width="17"
+    height="17"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <polyline points="1 4 1 10 7 10" />
+    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+  </svg>
+)
+
 export default function VideoIntro({
   videoSrc = '/videos/chetan-hero.mp4',
   posterSrc = '/videos/chetan-hero-poster.jpg',
@@ -39,8 +56,10 @@ export default function VideoIntro({
   const soundBtnRef = useRef(null)
   const userMutedRef = useRef(false)
   const windowBlurredRef = useRef(false)
+  const hasEndedRef = useRef(false)
 
   const [isMuted, setIsMuted] = useState(false)
+  const [hasEnded, setHasEnded] = useState(false)
   const [isReady, setIsReady] = useState(false)
   const [isDesktop, setIsDesktop] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
@@ -118,7 +137,16 @@ export default function VideoIntro({
       }
     }
 
+    let introComplete = false
+    try {
+      introComplete = sessionStorage.getItem('portfolio-intro-seen') === '1'
+    } catch {
+      introComplete = true
+    }
+
     const shouldPlayNow = () =>
+      introComplete &&
+      !hasEndedRef.current &&
       document.visibilityState === 'visible' &&
       !windowBlurredRef.current &&
       isHeroInAudioZone()
@@ -131,7 +159,7 @@ export default function VideoIntro({
           return
         }
         gestureCleanup()
-        if (cancelled || userMutedRef.current) return
+        if (cancelled || userMutedRef.current || hasEndedRef.current) return
         fg.muted = false
         setIsMuted(false)
         if (fg.paused && shouldPlayNow()) {
@@ -186,6 +214,11 @@ export default function VideoIntro({
       }
     }
 
+    const handleIntroDone = () => {
+      introComplete = true
+      attemptPlay()
+    }
+
     const handleVisibility = () => {
       if (document.visibilityState !== 'visible') {
         if (!fg.paused) fg.pause()
@@ -209,7 +242,19 @@ export default function VideoIntro({
       if (!fg.paused) fg.pause()
     }
 
-    attemptPlay()
+    // Fallback in case storage/event missed
+    const fallbackTimer = introComplete
+      ? null
+      : setTimeout(() => {
+          if (!introComplete) {
+            introComplete = true
+            attemptPlay()
+          }
+        }, 1600)
+
+    if (introComplete) {
+      attemptPlay()
+    }
 
     const observer = new IntersectionObserver(
       () => syncPlayback(),
@@ -217,6 +262,7 @@ export default function VideoIntro({
     )
     observer.observe(container)
 
+    window.addEventListener('portfolio:intro-done', handleIntroDone)
     window.addEventListener('scroll', syncPlayback, { passive: true })
     window.addEventListener('resize', syncPlayback, { passive: true })
     document.addEventListener('visibilitychange', handleVisibility)
@@ -226,10 +272,12 @@ export default function VideoIntro({
 
     return () => {
       cancelled = true
+      if (fallbackTimer) clearTimeout(fallbackTimer)
       gestureCleanup()
       observer.disconnect()
       fg.removeEventListener('canplay', handleLoaded)
       fg.removeEventListener('loadeddata', handleLoaded)
+      window.removeEventListener('portfolio:intro-done', handleIntroDone)
       window.removeEventListener('scroll', syncPlayback)
       window.removeEventListener('resize', syncPlayback)
       document.removeEventListener('visibilitychange', handleVisibility)
@@ -242,12 +290,28 @@ export default function VideoIntro({
 
   const handleCanPlay = useCallback(() => setIsReady(true), [])
 
+  const handleEnded = useCallback(() => {
+    hasEndedRef.current = true
+    setHasEnded(true)
+  }, [])
+
   const toggleSound = useCallback(() => {
     const fg = fgVideoRef.current
     if (!fg) {
       const next = !userMutedRef.current
       userMutedRef.current = next
       setIsMuted(next)
+      return
+    }
+
+    if (hasEndedRef.current || fg.ended) {
+      hasEndedRef.current = false
+      setHasEnded(false)
+      userMutedRef.current = false
+      fg.currentTime = 0
+      fg.muted = false
+      setIsMuted(false)
+      fg.play()?.catch(() => {})
       return
     }
 
@@ -280,10 +344,10 @@ export default function VideoIntro({
           src={videoSrc}
           poster={posterSrc}
           muted={isMuted}
-          loop
           playsInline
           preload="metadata"
           onCanPlay={handleCanPlay}
+          onEnded={handleEnded}
           data-anim="video"
           aria-label={`${firstName} ${lastName} — introduction video`}
         />
@@ -330,12 +394,18 @@ export default function VideoIntro({
             type="button"
             className={styles.controlButton}
             onClick={toggleSound}
-            aria-label={isMuted ? 'Play sound' : 'Pause sound'}
-            aria-pressed={!isMuted}
+            aria-label={hasEnded ? 'Replay' : isMuted ? 'Play sound' : 'Pause sound'}
+            aria-pressed={!hasEnded && !isMuted}
           >
-            {isMuted ? <SoundOffIcon /> : <SoundOnIcon />}
+            {hasEnded ? (
+              <ReplayIcon />
+            ) : isMuted ? (
+              <SoundOffIcon />
+            ) : (
+              <SoundOnIcon />
+            )}
             <span className={styles.controlLabel}>
-              {isMuted ? 'Play sound' : 'Pause sound'}
+              {hasEnded ? 'Replay' : isMuted ? 'Play sound' : 'Pause sound'}
             </span>
           </button>
         </div>

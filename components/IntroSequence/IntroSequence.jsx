@@ -13,6 +13,9 @@ export default function IntroSequence() {
     } catch {
       // Ignore storage errors
     }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('portfolio:intro-done'))
+    }
     setPhase((prev) => (prev === 'done' ? 'done' : 'exiting'))
   }, [])
 
