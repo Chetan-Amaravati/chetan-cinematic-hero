@@ -60,6 +60,7 @@ export default function VideoIntro({
 
   // 'hidden' | 'open' | 'exiting'
   const [entryState, setEntryState] = useState('hidden')
+  const [isBursting, setIsBursting] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
   const [hasEnded, setHasEnded] = useState(false)
   const [isReady, setIsReady] = useState(false)
@@ -110,6 +111,7 @@ export default function VideoIntro({
     let cancelled = false
     hasEndedRef.current = false
     pendingDecisionRef.current = true
+    setIsBursting(false)
     setHasEnded(false)
 
     const handleLoaded = () => {
@@ -171,9 +173,10 @@ export default function VideoIntro({
 
     if (entryState === 'exiting') {
       const timer = setTimeout(() => {
+        setIsBursting(false)
         setEntryState('hidden')
         scrollHashTargetIfPresent()
-      }, 340)
+      }, 360)
       return () => clearTimeout(timer)
     }
 
@@ -215,7 +218,7 @@ export default function VideoIntro({
     return () => observer.disconnect()
   }, [entryState])
 
-  // Synchronous user-gesture handler: sets currentTime = 0, muted = false, volume = 1, calls play() BEFORE fade.
+  // Synchronous user-gesture handler: sets currentTime = 0, muted = false, volume = 1, calls play() BEFORE visual exit.
   const handleEnterWithSound = useCallback(() => {
     const fg = fgVideoRef.current
     pendingDecisionRef.current = false
@@ -230,7 +233,13 @@ export default function VideoIntro({
       fg.play()?.catch(() => {})
     }
 
-    setEntryState(prefersReducedMotion ? 'hidden' : 'exiting')
+    if (prefersReducedMotion) {
+      setEntryState('hidden')
+      return
+    }
+
+    setIsBursting(true)
+    setEntryState('exiting')
   }, [prefersReducedMotion])
 
   const handleContinueWithoutSound = useCallback(() => {
@@ -397,16 +406,52 @@ export default function VideoIntro({
               <div className={styles.entryTrack} aria-hidden="true">
                 <span className={styles.entryTrackFill} />
               </div>
-              <div className={styles.entryActions}>
-                <button
-                  ref={enterBtnRef}
-                  type="button"
-                  className={styles.enterSoundBtn}
-                  onClick={handleEnterWithSound}
+
+              <div className={styles.entryActionArea}>
+                <h2 className={styles.entryPrompt}>
+                  Shall we begin the journey?
+                </h2>
+
+                <div
+                  className={`${styles.beginStage} ${
+                    isBursting ? styles.beginStageBurst : ''
+                  }`}
                 >
-                  <SoundOnIcon />
-                  <span>Enter with sound</span>
-                </button>
+                  <span className={styles.beginGlowBase} aria-hidden="true" />
+                  <span className={styles.beginGlowHot} aria-hidden="true" />
+                  <span
+                    className={`${styles.waveRing} ${styles.waveRing1}`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`${styles.waveRing} ${styles.waveRing2}`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`${styles.waveRing} ${styles.waveRing3}`}
+                    aria-hidden="true"
+                  />
+                  <span className={styles.beginBurst} aria-hidden="true" />
+
+                  <div className={styles.beginBorderShell}>
+                    <span
+                      className={styles.beginGradientSpinner}
+                      aria-hidden="true"
+                    />
+                    <button
+                      ref={enterBtnRef}
+                      type="button"
+                      className={styles.beginBtn}
+                      onClick={handleEnterWithSound}
+                    >
+                      <SoundOnIcon />
+                      <span>Begin the Journey</span>
+                    </button>
+                  </div>
+                </div>
+
+                <p className={styles.entrySoundHint}>Best with sound on</p>
+
                 <button
                   type="button"
                   className={styles.silentLinkBtn}
