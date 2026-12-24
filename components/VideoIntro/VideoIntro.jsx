@@ -9,12 +9,6 @@ const CinematicLayer = dynamic(() => import('./CinematicLayer'), {
   ssr: false,
 })
 
-const PlayIcon = () => (
-  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-    <path d="M8 5.5v13l11-6.5-11-6.5z" />
-  </svg>
-)
-
 export default function VideoIntro({
   videoSrc = '/videos/chetan-hero.mp4',
   posterSrc = '/videos/chetan-hero-poster.jpg',
@@ -31,7 +25,6 @@ export default function VideoIntro({
   const hasEndedRef = useRef(false)
 
   const [isReady, setIsReady] = useState(false)
-  const [needsTapToPlay, setNeedsTapToPlay] = useState(false)
   const [isDesktop, setIsDesktop] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
 
@@ -55,7 +48,6 @@ export default function VideoIntro({
       setPrefersReducedMotion(reduced)
       if (reduced) {
         setIsReady(true)
-        setNeedsTapToPlay(false)
         const fg = fgVideoRef.current
         if (fg && !fg.paused) fg.pause()
       }
@@ -71,9 +63,9 @@ export default function VideoIntro({
     }
   }, [])
 
-  // Play video AND audio together once on every visit & refresh (never muted silently).
-  // If browser autoplay policy requires a user gesture before sound can start, wait at 00:00
-  // on the poster frame and launch video + audio together cleanly on the first interaction.
+  // Play once on every visit & refresh with sound on directly, without any UI prompt buttons.
+  // If browser autoplay policy blocks zero-click sound on an untouched tab, keep video moving
+  // and silently unmute on the visitor's first interaction anywhere on the page.
   useEffect(() => {
     const fg = fgVideoRef.current
     const container = containerRef.current
@@ -111,31 +103,27 @@ export default function VideoIntro({
       !windowBlurredRef.current &&
       isHeroInAudioZone()
 
-    const attachGestureLaunch = () => {
+    const attachGestureUnmute = () => {
       gestureCleanup()
-      const launchOnGesture = () => {
+      const unmuteOnGesture = () => {
         gestureCleanup()
         if (cancelled || hasEndedRef.current) return
-        if (!shouldPlayNow()) return
         fg.muted = false
-        const p = fg.play()
-        if (p && typeof p.then === 'function') {
-          p.then(() => {
-            if (!cancelled) setNeedsTapToPlay(false)
-          }).catch(() => {})
+        if (fg.paused && shouldPlayNow()) {
+          fg.play()?.catch(() => {})
         }
       }
 
-      window.addEventListener('pointerdown', launchOnGesture, { capture: true })
-      window.addEventListener('touchend', launchOnGesture, { capture: true })
-      window.addEventListener('keydown', launchOnGesture, { capture: true })
-      window.addEventListener('click', launchOnGesture, { capture: true })
+      window.addEventListener('pointerdown', unmuteOnGesture, { capture: true })
+      window.addEventListener('touchend', unmuteOnGesture, { capture: true })
+      window.addEventListener('keydown', unmuteOnGesture, { capture: true })
+      window.addEventListener('click', unmuteOnGesture, { capture: true })
 
       gestureCleanup = () => {
-        window.removeEventListener('pointerdown', launchOnGesture, { capture: true })
-        window.removeEventListener('touchend', launchOnGesture, { capture: true })
-        window.removeEventListener('keydown', launchOnGesture, { capture: true })
-        window.removeEventListener('click', launchOnGesture, { capture: true })
+        window.removeEventListener('pointerdown', unmuteOnGesture, { capture: true })
+        window.removeEventListener('touchend', unmuteOnGesture, { capture: true })
+        window.removeEventListener('keydown', unmuteOnGesture, { capture: true })
+        window.removeEventListener('click', unmuteOnGesture, { capture: true })
       }
     }
 
@@ -144,19 +132,13 @@ export default function VideoIntro({
       fg.muted = false
       const playPromise = fg.play()
       if (playPromise && typeof playPromise.then === 'function') {
-        playPromise
-          .then(() => {
-            if (cancelled) return
-            gestureCleanup()
-            setNeedsTapToPlay(false)
-          })
-          .catch((err) => {
-            if (cancelled) return
-            if (err && err.name === 'AbortError') return
-            // Do not mute silently: keep video at 00:00 and play video + sound together on first interaction.
-            setNeedsTapToPlay(true)
-            attachGestureLaunch()
-          })
+        playPromise.catch((err) => {
+          if (cancelled) return
+          if (err && err.name === 'AbortError') return
+          fg.muted = true
+          fg.play()?.catch(() => {})
+          attachGestureUnmute()
+        })
       }
     }
 
@@ -229,16 +211,6 @@ export default function VideoIntro({
 
   const handleEnded = useCallback(() => {
     hasEndedRef.current = true
-    setNeedsTapToPlay(false)
-  }, [])
-
-  const handlePromptClick = useCallback(() => {
-    const fg = fgVideoRef.current
-    if (!fg || hasEndedRef.current) return
-    fg.muted = false
-    fg.play()
-      ?.then(() => setNeedsTapToPlay(false))
-      .catch(() => {})
   }, [])
 
   const scrollToNext = useCallback(() => {
@@ -255,6 +227,7 @@ export default function VideoIntro({
           className={styles.fgVideo}
           src={videoSrc}
           poster={posterSrc}
+          autoPlay
           playsInline
           preload="metadata"
           onCanPlay={handleCanPlay}
@@ -266,18 +239,6 @@ export default function VideoIntro({
         <div className={styles.gradientOverlay} />
 
         {isDesktop && isReady && !prefersReducedMotion ? <CinematicLayer /> : null}
-
-        {needsTapToPlay && !prefersReducedMotion ? (
-          <button
-            type="button"
-            className={styles.audioPromptBtn}
-            onClick={handlePromptClick}
-            aria-label="Play intro with sound"
-          >
-            <PlayIcon />
-            <span>Play intro with sound</span>
-          </button>
-        ) : null}
 
         <div className={styles.content}>
           <h1 className={styles.name} data-anim="name-block">
