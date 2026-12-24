@@ -16,8 +16,6 @@ export const profile = {
     summary:
       'Java Full Stack Developer with a B.E. in AI & Data Science (2022–2026) and internship experience at TAP EdTech. Builds REST APIs with Spring Boot and FastAPI, React front ends, and MySQL and PostgreSQL databases. Deployed projects use JWT authentication, Razorpay (test mode), and the Gemini API.',
     email: 'chetanamaravati07@gmail.com',
-    phone: '+91 7760099141',
-    phoneHref: 'tel:+917760099141',
     linkedin: 'https://linkedin.com/in/chetan-amaravati',
     github: 'https://github.com/Chetan-Amaravati',
     resumePath: '/Chetan_Amaravati_Resume.pdf',

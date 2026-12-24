@@ -52,7 +52,6 @@ const personJsonLd = {
   image: `${siteUrl}${profile.identity.photo}`,
   url: siteUrl,
   email: `mailto:${profile.identity.email}`,
-  telephone: profile.identity.phone,
   sameAs: [profile.identity.github, profile.identity.linkedin],
   worksFor: {
     '@type': 'Organization',

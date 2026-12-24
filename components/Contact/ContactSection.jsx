@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger)
 
 export default function ContactSection({ qrDataUrl = '', vcardString = '' }) {
   const sectionRef = useRef(null)
-  const { name, role, photo, photoAlt, email, phone, phoneHref, linkedin, github } =
+  const { name, role, photo, photoAlt, email, linkedin, github } =
     profile.identity
 
   const [senderName, setSenderName] = useState('')
@@ -173,10 +173,6 @@ export default function ContactSection({ qrDataUrl = '', vcardString = '' }) {
                 {copied ? 'Email address copied to clipboard.' : ''}
               </span>
 
-              <a href={phoneHref} className={styles.directLink}>
-                {phone}
-              </a>
-
               <div className={styles.socialRow}>
                 <a
                   href={github}
@@ -212,7 +208,7 @@ export default function ContactSection({ qrDataUrl = '', vcardString = '' }) {
                 <div className={styles.qrCopy}>
                   <p className={styles.qrTitle}>Scan to save contact</p>
                   <p className={styles.qrSub}>
-                    Phone, email, GitHub &amp; LinkedIn in vCard format.
+                    Email, GitHub &amp; LinkedIn in vCard format.
                   </p>
                   <button
                     type="button"

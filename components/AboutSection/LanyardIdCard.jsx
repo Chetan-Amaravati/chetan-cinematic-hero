@@ -277,8 +277,8 @@ export default function LanyardIdCard() {
 
                 <div className={styles.backContact}>
                   <span>{identity.email}</span>
-                  <span>{identity.phone}</span>
                   <span>github.com/Chetan-Amaravati</span>
+                  <span>linkedin.com/in/chetan-amaravati</span>
                 </div>
               </div>
             </div>
