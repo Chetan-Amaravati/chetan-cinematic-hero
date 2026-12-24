@@ -14,7 +14,7 @@ export const profile = {
     heroLine:
       'Java full stack developer. I build REST APIs with Spring Boot and FastAPI, React front ends, and the databases behind them.',
     summary:
-      'Java Full Stack Developer with a B.E. in AI & Data Science (2022–2026) and internship experience at TAP EdTech. Builds REST APIs with Spring Boot and FastAPI, React front ends, and MySQL and PostgreSQL databases. Deployed projects use JWT authentication, Razorpay (test mode), and the Gemini API.',
+      "I'm a Java Full Stack Developer with a B.E. in Artificial Intelligence and Data Science. I build full-stack web applications and REST APIs using Java, Spring Boot, React.js, Python and SQL. I enjoy solving problems, learning new technologies and creating applications that are efficient and easy to use.",
     email: 'chetanamaravati07@gmail.com',
     linkedin: 'https://linkedin.com/in/chetan-amaravati',
     github: 'https://github.com/Chetan-Amaravati',
@@ -82,7 +82,7 @@ export const profile = {
     },
     {
       id: 'intern-tap',
-      period: 'Jan 2026 – Present',
+      period: 'Jan 2026 – Aug 2026',
       kind: 'Internship',
       title: 'TAP EdTech Pvt Ltd (TAP Academy), Bengaluru',
       subtitle: 'Java Full Stack Developer Intern',
@@ -197,7 +197,7 @@ export const profile = {
       company: 'TAP EdTech Pvt Ltd',
       companyNote: 'TAP Academy',
       location: 'Bengaluru, India',
-      period: 'Jan 2026 – Present',
+      period: 'Jan 2026 – Aug 2026',
       bullets: [
         'Applied Core Java OOP concepts: inheritance, polymorphism, encapsulation, and abstraction',
         'Developed full-stack MVC web applications using Java, JSP, Servlets, JDBC, HTML, CSS, and MySQL',

@@ -4,6 +4,7 @@ import { profile } from '@/data/profile'
 import { traces } from '@/data/traces'
 import ArchitectureDiagram from '@/components/ArchitectureDiagram/ArchitectureDiagram'
 import RequestTracer from '@/components/RequestTracer/RequestTracer'
+import { GitHubIcon } from '@/components/SocialIcons'
 import styles from './page.module.css'
 
 export function generateStaticParams() {
@@ -95,7 +96,8 @@ export default async function CaseStudyPage({ params }) {
               rel="noreferrer"
               className={styles.secondaryBtn}
             >
-              View code on GitHub
+              <GitHubIcon size={16} />
+              <span>View code on GitHub</span>
             </a>
           </div>
         </header>

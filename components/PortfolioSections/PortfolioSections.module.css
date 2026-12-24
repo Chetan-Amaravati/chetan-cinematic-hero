@@ -340,6 +340,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.45rem;
   height: 38px;
   padding-inline: 0.9rem;
   border-radius: var(--radius-sm);

@@ -5,6 +5,7 @@ import Image from 'next/image'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile } from '@/data/profile'
+import { GitHubIcon, LinkedInIcon } from '@/components/SocialIcons'
 import styles from './ContactSection.module.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -180,7 +181,8 @@ export default function ContactSection({ qrDataUrl = '', vcardString = '' }) {
                   rel="noreferrer"
                   className={styles.socialLink}
                 >
-                  GitHub
+                  <GitHubIcon size={16} />
+                  <span>GitHub</span>
                 </a>
                 <a
                   href={linkedin}
@@ -188,7 +190,8 @@ export default function ContactSection({ qrDataUrl = '', vcardString = '' }) {
                   rel="noreferrer"
                   className={styles.socialLink}
                 >
-                  LinkedIn
+                  <LinkedInIcon size={16} />
+                  <span>LinkedIn</span>
                 </a>
               </div>
             </div>

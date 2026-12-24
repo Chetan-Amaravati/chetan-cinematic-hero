@@ -106,7 +106,7 @@
   /* Layout rhythm & grid */
   --container-max: 1200px;
   --gutter: clamp(1.15rem, 4vw, 3rem);
-  --section-space: clamp(4.25rem, 8.5vw, 7rem);
+  --section-space: clamp(4.5rem, 8.5vw, 7.25rem);
   --measure: 70ch;
   --radius-sm: 6px;
   --radius-md: 12px;
@@ -216,7 +216,7 @@ a:hover {
 }
 
 [id] {
-  scroll-margin-top: 84px;
+  scroll-margin-top: 88px;
 }
 
 /* --------------------------------------------------------------------------

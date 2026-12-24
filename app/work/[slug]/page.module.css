@@ -92,6 +92,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.45rem;
   height: 40px;
   padding-inline: 1rem;
   border-radius: var(--radius-sm);

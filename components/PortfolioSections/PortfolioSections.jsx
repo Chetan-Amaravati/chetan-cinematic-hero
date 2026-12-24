@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { profile, getProjectsForSkill } from '@/data/profile'
 import { traces } from '@/data/traces'
 import RequestTracer from '@/components/RequestTracer/RequestTracer'
+import { GitHubIcon } from '@/components/SocialIcons'
 import styles from './PortfolioSections.module.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -116,7 +117,8 @@ function TiltProjectCard({
           rel="noreferrer"
           className={styles.secondaryAction}
         >
-          Code
+          <GitHubIcon size={15} />
+          <span>Code</span>
         </a>
       </div>
     </article>
@@ -233,6 +235,13 @@ export default function PortfolioSections() {
       ctx.revert()
     }
   }, [])
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [activeSkill])
 
   return (
     <div ref={rootRef}>
@@ -468,7 +477,8 @@ export default function PortfolioSections() {
                             rel="noreferrer"
                             className={styles.secondaryAction}
                           >
-                            Code
+                            <GitHubIcon size={15} />
+                            <span>Code</span>
                           </a>
 
                           {project.caseStudyPath ? (
