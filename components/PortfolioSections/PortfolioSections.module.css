@@ -1,0 +1,600 @@
+.section {
+  padding-block: var(--section-space);
+}
+
+.sectionBorder {
+  border-top: 1px solid var(--border);
+}
+
+.sectionHead {
+  margin-bottom: clamp(2rem, 4.5vw, 3rem);
+}
+
+.sectionTitle {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--text);
+}
+
+.sectionIntro {
+  margin-top: 0.65rem;
+  font-size: var(--text-base);
+  color: var(--muted);
+}
+
+.filterNotice {
+  margin-top: 1.1rem;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--lamp-border);
+  background-color: var(--lamp-soft);
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+.clearFilterBtn {
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem 0.55rem;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.clearFilterBtn:hover {
+  border-color: var(--lamp);
+  color: var(--lamp);
+}
+
+/* --------------------------------------------------------------------------
+   Featured Work
+   -------------------------------------------------------------------------- */
+
+.featuredList {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 6vw, 4.5rem);
+}
+
+.featuredItem {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.projectHighlighted {
+  border-color: var(--lamp);
+}
+
+.projectDimmed {
+  opacity: 0.52;
+}
+
+.featuredGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  align-items: start;
+}
+
+.featuredLead {
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.featuredDetails {
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.projectHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.projectTitle {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.projectSubtitle {
+  margin-top: 0.25rem;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.projectPeriod {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+}
+
+.matchBadge {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--lamp-soft);
+  border: 1px solid var(--lamp-border);
+  color: var(--lamp);
+  white-space: nowrap;
+}
+
+.projectSummary {
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+.stackList {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.stackChip {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--muted);
+}
+
+.projectLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.demoLinkGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.coldStartNote {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding-inline: 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.18s ease, opacity 0.18s ease, color 0.18s ease;
+}
+
+.primaryAction {
+  background-color: var(--lamp);
+  color: var(--lamp-contrast);
+}
+
+.primaryAction:hover {
+  opacity: 0.92;
+  color: var(--lamp-contrast);
+}
+
+.secondaryAction {
+  border: 1px solid var(--border-strong);
+  background-color: transparent;
+  color: var(--text);
+}
+
+.secondaryAction:hover {
+  border-color: var(--monitor);
+  color: var(--monitor);
+}
+
+.subHeading {
+  font-family: var(--font-body, sans-serif);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.factsList {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.factItem {
+  position: relative;
+  padding-left: 1rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.factItem::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--lamp);
+}
+
+.bulletList {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bulletItem {
+  position: relative;
+  padding-left: 1rem;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.bulletItem::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--monitor);
+}
+
+/* --------------------------------------------------------------------------
+   More Projects (Compact Expandable Rows)
+   -------------------------------------------------------------------------- */
+
+.moreProjectsBlock {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+}
+
+.moreHeading {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+
+.compactList {
+  border-top: 1px solid var(--border);
+}
+
+.compactRow {
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.rowHighlighted {
+  border-left-color: var(--lamp);
+  background-color: var(--surface-subtle);
+}
+
+.compactTrigger {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) 1.6fr;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  padding: 1.15rem 0.75rem;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.compactTrigger:hover .compactTitle {
+  color: var(--lamp);
+}
+
+.compactMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.compactTitle {
+  font-family: var(--font-display, sans-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  transition: color 0.18s ease;
+}
+
+.compactRole {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.compactRight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.compactSummary {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.expandIndicator {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.15rem;
+  color: var(--lamp);
+  flex-shrink: 0;
+}
+
+.compactPanel {
+  padding: 0 0.75rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.compactFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Experience
+   -------------------------------------------------------------------------- */
+
+.experienceRow {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1rem 2rem;
+}
+
+.experienceMeta {
+  grid-column: span 4;
+}
+
+.experienceCompany {
+  font-weight: 600;
+  font-size: var(--text-lg);
+  color: var(--text);
+}
+
+.mutedText {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--text-base);
+}
+
+.experienceDate {
+  margin-top: 0.3rem;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.experienceBody {
+  grid-column: span 8;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.experienceRole {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Skills ("Where I've used it")
+   -------------------------------------------------------------------------- */
+
+.skillsStatus {
+  min-height: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.skillsStatusText {
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+.skillsStatusHint {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.inlineResetBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--lamp);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.skillsGroups {
+  border-top: 1px solid var(--border);
+}
+
+.skillGroupRow {
+  display: grid;
+  grid-template-columns: minmax(170px, 220px) 1fr;
+  gap: 0.85rem 2rem;
+  align-items: start;
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.skillCategory {
+  font-family: var(--font-body, sans-serif);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  padding-top: 0.3rem;
+}
+
+.skillItems {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.skillBtn,
+.skillPlain {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.skillBtn {
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.skillBtn:hover {
+  border-color: var(--lamp);
+}
+
+.skillBtnActive {
+  border-color: var(--lamp);
+  background-color: var(--lamp-soft);
+  color: var(--lamp);
+  font-weight: 600;
+}
+
+.skillPlain {
+  border: 1px dashed var(--border);
+  background-color: transparent;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Achievements & Education
+   -------------------------------------------------------------------------- */
+
+.credentialsGrid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  align-items: start;
+}
+
+.achievementsList {
+  list-style: none;
+  padding: 0;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.achievementRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.achievementTitle {
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+.achievementDate {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.educationBlock {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.educationSchool {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.educationDegree {
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+.educationMeta {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .featuredLead,
+  .featuredDetails,
+  .experienceMeta,
+  .experienceBody {
+    grid-column: span 12;
+  }
+
+  .compactTrigger {
+    grid-template-columns: 1fr;
+  }
+
+  .skillGroupRow {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .credentialsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .achievementRow {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}

@@ -1,0 +1,47 @@
+.footer {
+  border-top: 1px solid var(--border);
+  padding-block: 2.25rem;
+  background-color: var(--bg);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+
+.left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.name {
+  font-family: var(--font-display, sans-serif);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.role {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.15rem;
+  font-size: var(--text-sm);
+}
+
+.links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.links a:hover {
+  color: var(--lamp);
+}

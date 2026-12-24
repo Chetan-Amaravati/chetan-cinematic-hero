@@ -1,123 +1,188 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
-import CinematicLayer from './CinematicLayer'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import useEntranceAnimation from './useEntranceAnimation'
 import styles from './VideoIntro.module.css'
 
-// --- Inline icons (no external icon package needed) -----------------------
+const CinematicLayer = dynamic(() => import('./CinematicLayer'), {
+  ssr: false,
+})
+
 const PlayIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
     <path d="M8 5.5v13l11-6.5-11-6.5z" />
   </svg>
 )
+
 const PauseIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
     <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
   </svg>
 )
+
 const MuteIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
     <path d="M4 9v6h4l5 5V4L8 9H4z" />
   </svg>
 )
+
 const UnmuteIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
     <path d="M4 9v6h4l5 5V4L8 9H4z" />
     <path d="M16.5 12a4.5 4.5 0 0 0-2.3-3.93v7.86A4.5 4.5 0 0 0 16.5 12z" />
     <path d="M14.2 4.45v2.06c2.87.99 4.8 3.7 4.8 6.99s-1.93 6-4.8 6.99v2.06C18.05 21.44 21 17.06 21 12s-2.95-9.44-6.8-10.55z" />
   </svg>
 )
 
-/**
- * VideoIntro — fullscreen cinematic hero.
- *
- * Usage:
- *   <VideoIntro
- *     videoSrc="/videos/chetan-hero.mp4"
- *     eyebrow="Full Stack Developer — Java · AI/ML"
- *     firstName="Chetan"
- *     lastName="Amaravati"
- *     role="Building intelligent, full-stack products at the intersection of software and AI."
- *     nextSectionId="work"
- *   />
- */
 export default function VideoIntro({
   videoSrc = '/videos/chetan-hero.mp4',
-  posterSrc,
-  eyebrow = 'Full Stack Developer — Java · AI / ML',
+  posterSrc = '/videos/chetan-hero-poster.jpg',
   firstName = 'Chetan',
   lastName = 'Amaravati',
-  role = 'Building intelligent, full-stack products at the intersection of software and AI.',
-  nextSectionId = 'next-section',
+  role = 'Java full stack developer. I build REST APIs with Spring Boot and FastAPI, React front ends, and the databases behind them.',
+  resumePath = '/Chetan_Amaravati_Resume.pdf',
+  resumeFileName = 'Chetan_Amaravati_Resume.pdf',
+  nextSectionId = 'work',
 }) {
   const containerRef = useRef(null)
   const fgVideoRef = useRef(null)
-  const bgVideoRef = useRef(null)
+  const userPausedRef = useRef(false)
+  const pausedByScrollRef = useRef(false)
 
   const [isMuted, setIsMuted] = useState(true)
-  const [isPlaying, setIsPlaying] = useState(true)
-  const [showSoundHint, setShowSoundHint] = useState(true)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [showSoundHint, setShowSoundHint] = useState(false)
   const [isReady, setIsReady] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(false)
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
 
   useEntranceAnimation(containerRef, isReady)
 
-  // Robust check for video ready state (fixes issues where onCanPlay doesn't trigger in time/from cache)
+  useEffect(() => {
+    const desktopMq = window.matchMedia('(min-width: 768px)')
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    const syncDevicePrefs = () => {
+      setIsDesktop(desktopMq.matches)
+      const reduced = motionMq.matches
+      setPrefersReducedMotion(reduced)
+      if (reduced) {
+        setIsReady(true)
+        setIsPlaying(false)
+        setShowSoundHint(false)
+        const fg = fgVideoRef.current
+        if (fg && !fg.paused) {
+          fg.pause()
+        }
+      }
+    }
+
+    syncDevicePrefs()
+    desktopMq.addEventListener('change', syncDevicePrefs)
+    motionMq.addEventListener('change', syncDevicePrefs)
+
+    return () => {
+      desktopMq.removeEventListener('change', syncDevicePrefs)
+      motionMq.removeEventListener('change', syncDevicePrefs)
+    }
+  }, [])
+
+  // Video readiness + non-reduced autoplay start
   useEffect(() => {
     const fg = fgVideoRef.current
     if (!fg) return
 
-    if (fg.readyState >= 3) {
+    const markReady = () => {
       setIsReady(true)
-      return
-    }
-
-    const handleReady = () => setIsReady(true)
-    fg.addEventListener('canplay', handleReady)
-    fg.addEventListener('canplaythrough', handleReady)
-    fg.addEventListener('loadeddata', handleReady)
-
-    return () => {
-      fg.removeEventListener('canplay', handleReady)
-      fg.removeEventListener('canplaythrough', handleReady)
-      fg.removeEventListener('loadeddata', handleReady)
-    }
-  }, [videoSrc])
-
-  // Auto-hide the "tap for sound" badge after a few seconds
-  useEffect(() => {
-    const timer = setTimeout(() => setShowSoundHint(false), 4500)
-    return () => clearTimeout(timer)
-  }, [])
-
-  // Keep the blurred background video in lockstep with the foreground one
-  useEffect(() => {
-    const fg = fgVideoRef.current
-    const bg = bgVideoRef.current
-    if (!fg || !bg) return
-
-    const sync = () => {
-      if (Math.abs(fg.currentTime - bg.currentTime) > 0.25) {
-        bg.currentTime = fg.currentTime
+      if (!prefersReducedMotion && !userPausedRef.current) {
+        const playPromise = fg.play()
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              setIsPlaying(true)
+              setShowSoundHint(true)
+            })
+            .catch(() => {
+              setIsPlaying(false)
+            })
+        }
       }
     }
-    fg.addEventListener('timeupdate', sync)
-    return () => fg.removeEventListener('timeupdate', sync)
-  }, [])
+
+    if (fg.readyState >= 2) {
+      markReady()
+    } else {
+      const fallbackTimer = setTimeout(() => setIsReady(true), 600)
+      fg.addEventListener('canplay', markReady)
+      fg.addEventListener('loadeddata', markReady)
+      return () => {
+        clearTimeout(fallbackTimer)
+        fg.removeEventListener('canplay', markReady)
+        fg.removeEventListener('loadeddata', markReady)
+      }
+    }
+
+    return undefined
+  }, [videoSrc, prefersReducedMotion])
+
+  // Auto-hide the sound hint after 4.5 seconds
+  useEffect(() => {
+    if (!showSoundHint) return undefined
+    const timer = setTimeout(() => setShowSoundHint(false), 4500)
+    return () => clearTimeout(timer)
+  }, [showSoundHint])
+
+  // Pause video when hero scrolls off-screen
+  useEffect(() => {
+    const container = containerRef.current
+    const fg = fgVideoRef.current
+    if (!container || !fg) return undefined
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (!entry) return
+
+        if (!entry.isIntersecting) {
+          if (!fg.paused) {
+            fg.pause()
+            pausedByScrollRef.current = true
+            setIsPlaying(false)
+          }
+        } else if (
+          pausedByScrollRef.current &&
+          !userPausedRef.current &&
+          !prefersReducedMotion
+        ) {
+          pausedByScrollRef.current = false
+          fg.play()
+            ?.then(() => setIsPlaying(true))
+            .catch(() => {})
+        }
+      },
+      { threshold: 0.08 }
+    )
+
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [prefersReducedMotion])
 
   const handleCanPlay = useCallback(() => setIsReady(true), [])
 
   const togglePlay = useCallback(() => {
     const fg = fgVideoRef.current
-    const bg = bgVideoRef.current
     if (!fg) return
     if (fg.paused) {
+      userPausedRef.current = false
+      pausedByScrollRef.current = false
       fg.play()
-      bg?.play()
-      setIsPlaying(true)
+        ?.then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false))
     } else {
+      userPausedRef.current = true
+      pausedByScrollRef.current = false
       fg.pause()
-      bg?.pause()
       setIsPlaying(false)
     }
   }, [])
@@ -130,36 +195,21 @@ export default function VideoIntro({
   const scrollToNext = useCallback(() => {
     document
       .getElementById(nextSectionId)
-      ?.scrollIntoView({ behavior: 'smooth' })
-  }, [nextSectionId])
+      ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+  }, [nextSectionId, prefersReducedMotion])
 
   return (
-    <section className={styles.heroWrapper} ref={containerRef}>
+    <section id="hero" className={styles.heroWrapper} ref={containerRef}>
       <div className={styles.stickyHero} data-anim="frame">
-        {/* Background ambient (blurred duplicate) */}
-        <video
-          ref={bgVideoRef}
-          className={styles.bgVideo}
-          src={videoSrc}
-          autoPlay
-          muted
-          loop
-          playsInline
-          aria-hidden="true"
-          tabIndex={-1}
-          data-anim="video"
-        />
-
-        {/* Foreground video */}
         <video
           ref={fgVideoRef}
           className={styles.fgVideo}
           src={videoSrc}
           poster={posterSrc}
-          autoPlay
           muted={isMuted}
           loop
           playsInline
+          preload="metadata"
           onCanPlay={handleCanPlay}
           data-anim="video"
           aria-label={`${firstName} ${lastName} — introduction video`}
@@ -167,20 +217,9 @@ export default function VideoIntro({
 
         <div className={styles.gradientOverlay} />
 
-        <CinematicLayer />
+        {isDesktop && isReady && !prefersReducedMotion ? <CinematicLayer /> : null}
 
-        {/* HUD-style recording indicator — the signature detail */}
-        <div className={styles.timecode} data-anim="controls">
-          <span className={styles.recDot} />
-          LIVE FOOTAGE
-        </div>
-
-        {/* Content */}
         <div className={styles.content}>
-          <span className={styles.eyebrow} data-anim="eyebrow">
-            {eyebrow}
-          </span>
-
           <h1 className={styles.name}>
             <span className={styles.nameLine}>
               <span className={styles.nameInner} data-anim="name-inner">
@@ -197,52 +236,68 @@ export default function VideoIntro({
           <p className={styles.role} data-anim="role">
             {role}
           </p>
+
+          <div className={styles.ctaRow} data-anim="cta">
+            <a href={`#${nextSectionId}`} className={styles.primaryCta}>
+              See my work
+            </a>
+            <a
+              href={resumePath}
+              download={resumeFileName}
+              className={styles.secondaryCta}
+            >
+              Download resume
+            </a>
+          </div>
         </div>
 
-        {/* Controls */}
         <div className={styles.controls} data-anim="controls">
           <button
             type="button"
-            className={styles.glassButton}
+            className={styles.controlButton}
             onClick={togglePlay}
-            aria-label={isPlaying ? 'Pause video' : 'Play video'}
+            aria-label={isPlaying ? 'Pause intro video' : 'Play intro video'}
           >
             {isPlaying ? <PauseIcon /> : <PlayIcon />}
+            {prefersReducedMotion && !isPlaying ? (
+              <span className={styles.controlLabel}>Play video</span>
+            ) : null}
           </button>
           <button
             type="button"
-            className={styles.glassButton}
+            className={styles.controlButton}
             onClick={toggleMute}
-            aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+            aria-label={isMuted ? 'Unmute intro video' : 'Mute intro video'}
           >
             {isMuted ? <MuteIcon /> : <UnmuteIcon />}
           </button>
         </div>
 
-        {/* Tap for sound badge */}
-        <button
-          type="button"
-          className={`${styles.soundHint} ${
-            showSoundHint ? styles.soundHintVisible : ''
-          }`}
-          onClick={toggleMute}
-        >
-          <span className={styles.soundHintPulse} />
-          <span className={styles.soundHintLabel}>Tap for sound</span>
-        </button>
+        {!prefersReducedMotion ? (
+          <button
+            type="button"
+            className={`${styles.soundHint} ${
+              showSoundHint ? styles.soundHintVisible : ''
+            }`}
+            onClick={toggleMute}
+            aria-label="Unmute introduction audio"
+          >
+            <span className={styles.soundHintDot} aria-hidden="true" />
+            <span className={styles.soundHintLabel}>Tap for sound</span>
+          </button>
+        ) : null}
 
-        {/* Scroll indicator */}
         <button
           type="button"
           className={styles.scrollIndicator}
           onClick={scrollToNext}
           data-anim="scroll"
-          aria-label="Scroll to next section"
+          aria-label="Scroll to work section"
         >
-          <span className={styles.scrollTrack}>
+          <span className={styles.scrollTrack} aria-hidden="true">
             <span className={styles.scrollPulse} />
           </span>
-          <span className={styles.scrollLabel}>Scroll</span>
+          <span className={styles.scrollLabel}>Work</span>
         </button>
       </div>
     </section>

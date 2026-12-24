@@ -223,6 +223,23 @@ a:hover {
   border: 0;
 }
 
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--lamp);
+  color: var(--lamp-contrast);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
 /* --------------------------------------------------------------------------
    Reduced Motion
    -------------------------------------------------------------------------- */

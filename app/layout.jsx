@@ -1,4 +1,7 @@
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google'
+import { ThemeProvider } from '@/components/ThemeProvider'
+import Header from '@/components/Header/Header'
+import Footer from '@/components/Footer/Footer'
 import './globals.css'
 
 // Display face — headings & hero stacked name
@@ -51,7 +54,16 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <ThemeProvider>
+          <a href="#main-content" className="skip-link">
+            Skip to main content
+          </a>
+          <Header />
+          <div id="main-content">{children}</div>
+          <Footer />
+        </ThemeProvider>
+      </body>
     </html>
   )
 }

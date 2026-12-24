@@ -6,13 +6,11 @@ import styles from './VideoIntro.module.css'
 
 /**
  * CinematicLayer
- * A transparent, GPU-light Three.js canvas that renders a slow field of
- * warm orange / white bokeh particles with additive blending and a soft
- * mouse-driven camera parallax. Purely decorative (aria-hidden) — sits
- * between the video and the text content.
+ * Transparent GPU-light Three.js bokeh field using the lamp-lit desk palette.
+ * Loaded lazily on desktop only after the hero video/poster is ready.
  */
 
-const PALETTE = ['#FF8A3D', '#FFC48A', '#F5F0E8']
+const PALETTE = ['#FFB866', '#FFD9A8', '#F2EFE9']
 
 function createBokehTexture() {
   const size = 128
@@ -22,8 +20,12 @@ function createBokehTexture() {
   const ctx = canvas.getContext('2d')
 
   const gradient = ctx.createRadialGradient(
-    size / 2, size / 2, 0,
-    size / 2, size / 2, size / 2
+    size / 2,
+    size / 2,
+    0,
+    size / 2,
+    size / 2,
+    size / 2
   )
   gradient.addColorStop(0, 'rgba(255,255,255,1)')
   gradient.addColorStop(0.35, 'rgba(255,255,255,0.55)')
@@ -44,18 +46,19 @@ export default function CinematicLayer() {
     const mount = mountRef.current
     if (!mount) return
 
-    // --- Respect user + device constraints -------------------------------
     const prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches
+    if (prefersReducedMotion || window.innerWidth < 768) {
+      return
+    }
+
     const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches
-    const isSmallScreen = window.innerWidth < 768
-    const PARTICLE_COUNT = isSmallScreen ? 60 : 150
+    const PARTICLE_COUNT = 120
 
-    let width = mount.clientWidth
-    let height = mount.clientHeight
+    let width = mount.clientWidth || window.innerWidth
+    let height = mount.clientHeight || window.innerHeight
 
-    // --- Scene / camera / renderer ---------------------------------------
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100)
     camera.position.z = 10
@@ -71,7 +74,6 @@ export default function CinematicLayer() {
 
     const bokehTexture = createBokehTexture()
 
-    // --- Particle field ----------------------------------------------------
     const positions = new Float32Array(PARTICLE_COUNT * 3)
     const basePositions = new Float32Array(PARTICLE_COUNT * 3)
     const colors = new Float32Array(PARTICLE_COUNT * 3)
@@ -104,7 +106,7 @@ export default function CinematicLayer() {
       colors[ix + 1] = c.g
       colors[ix + 2] = c.b
 
-      sizes[i] = Math.random() * 2.4 + 0.6
+      sizes[i] = Math.random() * 2.2 + 0.6
     }
 
     const geometry = new THREE.BufferGeometry()
@@ -113,11 +115,11 @@ export default function CinematicLayer() {
     geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1))
 
     const material = new THREE.PointsMaterial({
-      size: 0.55,
+      size: 0.52,
       map: bokehTexture,
       vertexColors: true,
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.45,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,
@@ -126,7 +128,6 @@ export default function CinematicLayer() {
     const points = new THREE.Points(geometry, material)
     scene.add(points)
 
-    // --- Mouse parallax ------------------------------------------------
     let mouseX = 0
     let mouseY = 0
     let camX = 0
@@ -140,11 +141,9 @@ export default function CinematicLayer() {
       window.addEventListener('pointermove', handlePointerMove, { passive: true })
     }
 
-    // --- Animation loop ------------------------------------------------
     const clock = new THREE.Clock()
     let rafId = null
     let isRunning = true
-    const motionScale = prefersReducedMotion ? 0.15 : 1
 
     function tick() {
       if (!isRunning) return
@@ -157,15 +156,15 @@ export default function CinematicLayer() {
         const ix = i * 3
         posAttr.array[ix + 1] =
           basePositions[ix + 1] +
-          Math.sin(elapsed * speeds[i] + phases[i]) * amplitudes[i] * motionScale
+          Math.sin(elapsed * speeds[i] + phases[i]) * amplitudes[i]
         posAttr.array[ix] =
           basePositions[ix] +
-          Math.cos(elapsed * speeds[i] * 0.6 + phases[i]) * amplitudes[i] * 0.4 * motionScale
+          Math.cos(elapsed * speeds[i] * 0.6 + phases[i]) * amplitudes[i] * 0.4
       }
       posAttr.needsUpdate = true
 
-      camX += (mouseX * 0.6 - camX) * 0.04
-      camY += (-mouseY * 0.35 - camY) * 0.04
+      camX += (mouseX * 0.55 - camX) * 0.04
+      camY += (-mouseY * 0.3 - camY) * 0.04
       camera.position.x = camX
       camera.position.y = camY
       camera.lookAt(0, 0, 0)
@@ -174,10 +173,9 @@ export default function CinematicLayer() {
     }
     tick()
 
-    // --- Resize + visibility handling -----------------------------------
     function handleResize() {
-      width = mount.clientWidth
-      height = mount.clientHeight
+      width = mount.clientWidth || window.innerWidth
+      height = mount.clientHeight || window.innerHeight
       camera.aspect = width / height
       camera.updateProjectionMatrix()
       renderer.setSize(width, height)
@@ -197,7 +195,6 @@ export default function CinematicLayer() {
     }
     document.addEventListener('visibilitychange', handleVisibility)
 
-    // --- Cleanup ------------------------------------------------------
     return () => {
       isRunning = false
       if (rafId) cancelAnimationFrame(rafId)
