@@ -141,7 +141,7 @@ export default function CinematicLayer() {
       window.addEventListener('pointermove', handlePointerMove, { passive: true })
     }
 
-    const clock = new THREE.Clock()
+    const startTime = performance.now()
     let rafId = null
     let isRunning = true
 
@@ -149,7 +149,7 @@ export default function CinematicLayer() {
       if (!isRunning) return
       rafId = requestAnimationFrame(tick)
 
-      const elapsed = clock.getElapsedTime()
+      const elapsed = (performance.now() - startTime) / 1000
       const posAttr = geometry.attributes.position
 
       for (let i = 0; i < PARTICLE_COUNT; i++) {
