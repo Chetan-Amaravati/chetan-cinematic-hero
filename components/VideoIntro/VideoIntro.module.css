@@ -150,7 +150,7 @@
   gap: 0.45rem;
   min-width: 42px;
   height: 42px;
-  padding-inline: 0.65rem;
+  padding-inline: 0.9rem;
   border-radius: 999px;
   border: 1px solid rgba(242, 239, 233, 0.28);
   background-color: rgba(16, 21, 31, 0.76);
@@ -168,43 +168,7 @@
 .controlLabel {
   font-size: 0.85rem;
   font-weight: 500;
-  padding-right: 0.25rem;
-}
-
-.soundHint {
-  position: absolute;
-  z-index: 4;
-  top: 5.25rem;
-  right: max(var(--gutter), calc((100% - var(--container-max)) / 2));
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.9rem;
-  border-radius: 999px;
-  border: 1px solid rgba(242, 239, 233, 0.25);
-  background-color: rgba(16, 21, 31, 0.78);
-  backdrop-filter: blur(10px);
-  font-family: var(--font-mono, monospace);
-  font-size: 0.75rem;
-  color: var(--hero-text);
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(-4px);
-  pointer-events: none;
-  transition: opacity 0.4s ease, transform 0.4s ease;
-}
-
-.soundHintVisible {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.soundHintDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--hero-monitor);
+  white-space: nowrap;
 }
 
 .scrollIndicator {
@@ -329,18 +293,9 @@
   .scrollIndicator {
     display: none;
   }
-
-  .soundHint {
-    top: 4.85rem;
-    right: var(--gutter);
-  }
 }
 
 @media (max-width: 480px) {
-  .soundHint {
-    display: none;
-  }
-
   .ctaRow {
     gap: 0.6rem;
   }

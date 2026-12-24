@@ -9,25 +9,14 @@ const CinematicLayer = dynamic(() => import('./CinematicLayer'), {
   ssr: false,
 })
 
-const PlayIcon = () => (
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
-    <path d="M8 5.5v13l11-6.5-11-6.5z" />
-  </svg>
-)
-
-const PauseIcon = () => (
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
-    <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
-  </svg>
-)
-
-const MuteIcon = () => (
+const SoundOffIcon = () => (
   <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
     <path d="M4 9v6h4l5 5V4L8 9H4z" />
+    <path d="M16.5 9.4l1.4-1.4L20 10.1 22.1 8l1.4 1.4L21.4 11.5l2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1-2.1-2.1z" />
   </svg>
 )
 
-const UnmuteIcon = () => (
+const SoundOnIcon = () => (
   <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
     <path d="M4 9v6h4l5 5V4L8 9H4z" />
     <path d="M16.5 12a4.5 4.5 0 0 0-2.3-3.93v7.86A4.5 4.5 0 0 0 16.5 12z" />
@@ -47,12 +36,11 @@ export default function VideoIntro({
 }) {
   const containerRef = useRef(null)
   const fgVideoRef = useRef(null)
-  const userPausedRef = useRef(false)
+  const soundBtnRef = useRef(null)
+  const userMutedRef = useRef(false)
   const pausedByScrollRef = useRef(false)
 
-  const [isMuted, setIsMuted] = useState(true)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [showSoundHint, setShowSoundHint] = useState(false)
+  const [isMuted, setIsMuted] = useState(false)
   const [isReady, setIsReady] = useState(false)
   const [isDesktop, setIsDesktop] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
@@ -69,12 +57,13 @@ export default function VideoIntro({
       setPrefersReducedMotion(reduced)
       if (reduced) {
         setIsReady(true)
-        setIsPlaying(false)
-        setShowSoundHint(false)
         const fg = fgVideoRef.current
-        if (fg && !fg.paused) {
-          fg.pause()
+        if (fg) {
+          if (!fg.paused) fg.pause()
+          fg.muted = true
         }
+        userMutedRef.current = true
+        setIsMuted(true)
       }
     }
 
@@ -88,10 +77,12 @@ export default function VideoIntro({
     }
   }, [])
 
-  // Video readiness + non-reduced autoplay start after hydration (works with preload="none")
+  // Video readiness + unmuted-first autoplay start (falls back cleanly if browser blocks audio before first gesture)
   useEffect(() => {
     const fg = fgVideoRef.current
     if (!fg) return undefined
+
+    let gestureCleanup = () => {}
 
     const handleLoaded = () => setIsReady(true)
     fg.addEventListener('canplay', handleLoaded)
@@ -109,36 +100,55 @@ export default function VideoIntro({
       if (!fg.paused) {
         fg.pause()
       }
-      setIsPlaying(false)
-      setShowSoundHint(false)
-    } else if (!userPausedRef.current) {
-      const playPromise = fg.play()
-      if (playPromise && typeof playPromise.then === 'function') {
-        playPromise
-          .then(() => {
-            setIsPlaying(true)
-            setShowSoundHint(true)
-          })
-          .catch(() => {
-            setIsPlaying(false)
-          })
+      return () => {
+        fg.removeEventListener('canplay', handleLoaded)
+        fg.removeEventListener('loadeddata', handleLoaded)
       }
     }
 
+    fg.muted = userMutedRef.current
+    const playPromise = fg.play()
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          setIsMuted(fg.muted)
+        })
+        .catch(() => {
+          fg.muted = true
+          setIsMuted(true)
+          fg.play()?.catch(() => {})
+
+          const unlockOnGesture = (e) => {
+            if (soundBtnRef.current && soundBtnRef.current.contains(e.target)) {
+              gestureCleanup()
+              return
+            }
+            gestureCleanup()
+            if (userMutedRef.current) return
+            fg.muted = false
+            setIsMuted(false)
+            if (fg.paused) {
+              fg.play()?.catch(() => {})
+            }
+          }
+
+          window.addEventListener('pointerdown', unlockOnGesture, { capture: true })
+          window.addEventListener('keydown', unlockOnGesture, { capture: true })
+          gestureCleanup = () => {
+            window.removeEventListener('pointerdown', unlockOnGesture, { capture: true })
+            window.removeEventListener('keydown', unlockOnGesture, { capture: true })
+          }
+        })
+    }
+
     return () => {
+      gestureCleanup()
       fg.removeEventListener('canplay', handleLoaded)
       fg.removeEventListener('loadeddata', handleLoaded)
     }
   }, [videoSrc, prefersReducedMotion])
 
-  // Auto-hide the sound hint after 4.5 seconds
-  useEffect(() => {
-    if (!showSoundHint) return undefined
-    const timer = setTimeout(() => setShowSoundHint(false), 4500)
-    return () => clearTimeout(timer)
-  }, [showSoundHint])
-
-  // Pause video when hero scrolls off-screen
+  // Pause video when hero scrolls off-screen so audio does not keep playing below the fold
   useEffect(() => {
     const container = containerRef.current
     const fg = fgVideoRef.current
@@ -153,17 +163,17 @@ export default function VideoIntro({
           if (!fg.paused) {
             fg.pause()
             pausedByScrollRef.current = true
-            setIsPlaying(false)
           }
-        } else if (
-          pausedByScrollRef.current &&
-          !userPausedRef.current &&
-          !prefersReducedMotion
-        ) {
+        } else if (pausedByScrollRef.current && !prefersReducedMotion) {
           pausedByScrollRef.current = false
+          fg.muted = userMutedRef.current
           fg.play()
-            ?.then(() => setIsPlaying(true))
-            .catch(() => {})
+            ?.then(() => setIsMuted(fg.muted))
+            .catch(() => {
+              fg.muted = true
+              setIsMuted(true)
+              fg.play()?.catch(() => {})
+            })
         }
       },
       { threshold: 0.08 }
@@ -175,26 +185,27 @@ export default function VideoIntro({
 
   const handleCanPlay = useCallback(() => setIsReady(true), [])
 
-  const togglePlay = useCallback(() => {
+  const toggleSound = useCallback(() => {
     const fg = fgVideoRef.current
-    if (!fg) return
-    if (fg.paused) {
-      userPausedRef.current = false
-      pausedByScrollRef.current = false
-      fg.play()
-        ?.then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false))
-    } else {
-      userPausedRef.current = true
-      pausedByScrollRef.current = false
-      fg.pause()
-      setIsPlaying(false)
+    if (!fg) {
+      const next = !userMutedRef.current
+      userMutedRef.current = next
+      setIsMuted(next)
+      return
     }
-  }, [])
 
-  const toggleMute = useCallback(() => {
-    setIsMuted((prev) => !prev)
-    setShowSoundHint(false)
+    if (fg.paused) {
+      userMutedRef.current = false
+      fg.muted = false
+      setIsMuted(false)
+      fg.play()?.catch(() => {})
+      return
+    }
+
+    const nextMuted = !fg.muted
+    userMutedRef.current = nextMuted
+    fg.muted = nextMuted
+    setIsMuted(nextMuted)
   }, [])
 
   const scrollToNext = useCallback(() => {
@@ -258,39 +269,19 @@ export default function VideoIntro({
 
         <div className={styles.controls} data-anim="controls">
           <button
+            ref={soundBtnRef}
             type="button"
             className={styles.controlButton}
-            onClick={togglePlay}
-            aria-label={isPlaying ? 'Pause intro video' : 'Play intro video'}
+            onClick={toggleSound}
+            aria-label={isMuted ? 'Play intro sound' : 'Pause intro sound'}
+            aria-pressed={!isMuted}
           >
-            {isPlaying ? <PauseIcon /> : <PlayIcon />}
-            {prefersReducedMotion && !isPlaying ? (
-              <span className={styles.controlLabel}>Play video</span>
-            ) : null}
-          </button>
-          <button
-            type="button"
-            className={styles.controlButton}
-            onClick={toggleMute}
-            aria-label={isMuted ? 'Unmute intro video' : 'Mute intro video'}
-          >
-            {isMuted ? <MuteIcon /> : <UnmuteIcon />}
+            {isMuted ? <SoundOffIcon /> : <SoundOnIcon />}
+            <span className={styles.controlLabel}>
+              {isMuted ? 'Play sound' : 'Pause sound'}
+            </span>
           </button>
         </div>
-
-        {!prefersReducedMotion ? (
-          <button
-            type="button"
-            className={`${styles.soundHint} ${
-              showSoundHint ? styles.soundHintVisible : ''
-            }`}
-            onClick={toggleMute}
-            aria-label="Unmute introduction audio"
-          >
-            <span className={styles.soundHintDot} aria-hidden="true" />
-            <span className={styles.soundHintLabel}>Tap for sound</span>
-          </button>
-        ) : null}
 
         <button
           type="button"
