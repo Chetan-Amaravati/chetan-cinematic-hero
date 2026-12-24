@@ -24,7 +24,6 @@
   object-fit: cover;
   object-position: center 18%;
   z-index: 1;
-  filter: contrast(1.03) saturate(1.04);
 }
 
 .gradientOverlay {
