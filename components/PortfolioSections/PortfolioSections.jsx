@@ -3,9 +3,11 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { profile, getProjectsForSkill } from '@/data/profile'
+import { traces } from '@/data/traces'
+import RequestTracer from '@/components/RequestTracer/RequestTracer'
 import styles from './PortfolioSections.module.css'
 
-export default function PortfolioSections({ renderTracer }) {
+export default function PortfolioSections() {
   const [hoveredSkill, setHoveredSkill] = useState(null)
   const [lockedSkill, setLockedSkill] = useState(null)
   const [hoveredProjectSlug, setHoveredProjectSlug] = useState(null)
@@ -175,9 +177,9 @@ export default function PortfolioSections({ renderTracer }) {
                     </div>
                   </div>
 
-                  {renderTracer && project.traceId
-                    ? renderTracer(project.traceId, project)
-                    : null}
+                  {project.traceId && traces[project.traceId] ? (
+                    <RequestTracer trace={traces[project.traceId]} />
+                  ) : null}
                 </article>
               )
             })}
