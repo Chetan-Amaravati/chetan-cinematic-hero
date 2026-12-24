@@ -1,37 +1,56 @@
-import { Bricolage_Grotesque, Manrope, Space_Mono } from 'next/font/google'
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google'
+import './globals.css'
 
-// Display face — the huge stacked name
+// Display face — headings & hero stacked name
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
   weight: ['700', '800'],
   variable: '--font-display',
 })
 
-// Body face — role / subtitle copy
-const manrope = Manrope({
+// Body face — UI and prose
+const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-body',
 })
 
-// Utility / mono face — eyebrow tagline, HUD labels, scroll cue
-const spaceMono = Space_Mono({
+// Monospace face — endpoints, class names, HTTP status codes
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '700'],
+  weight: ['400', '500', '700'],
   variable: '--font-mono',
 })
 
+const themeInitScript = `
+(function() {
+  try {
+    var saved = localStorage.getItem('portfolio-theme');
+    var theme = saved === 'day' || saved === 'night' ? saved : 'night';
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'night');
+  }
+})();
+`
+
 export const metadata = {
-  title: 'Chetan Amaravati',
-  description: 'Full Stack Developer — Java · AI / ML',
+  title: 'Chetan N Amaravati — Java Full Stack Developer',
+  description:
+    'Java Full Stack Developer building REST APIs with Spring Boot and FastAPI, React front ends, and MySQL and PostgreSQL databases.',
 }
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${manrope.variable} ${spaceMono.variable}`}
+      data-theme="night"
+      suppressHydrationWarning
+      className={`${bricolage.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>{children}</body>
     </html>
   )

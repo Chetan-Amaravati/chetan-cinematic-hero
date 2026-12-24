@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Global Reset, Design Tokens ("The Lamp-Lit Desk"), & Layout Foundations
+   ========================================================================== */
+
+:root,
+:root[data-theme='night'] {
+  color-scheme: dark;
+
+  /* Core palette */
+  --bg: #10151F;
+  --surface: #1B2434;
+  --text: #F2EFE9;
+  --muted: #A9B0BD;
+  --lamp: #FFB866;
+  --monitor: #7CB2F0;
+
+  /* Derived surfaces & borders */
+  --surface-subtle: rgba(27, 36, 52, 0.55);
+  --surface-hover: #222D40;
+  --border: rgba(242, 239, 233, 0.12);
+  --border-strong: rgba(242, 239, 233, 0.24);
+  --lamp-soft: rgba(255, 184, 102, 0.14);
+  --lamp-border: rgba(255, 184, 102, 0.42);
+  --lamp-contrast: #10151F;
+  --monitor-soft: rgba(124, 178, 240, 0.14);
+  --monitor-border: rgba(124, 178, 240, 0.42);
+  --header-scrolled: rgba(16, 21, 31, 0.92);
+
+  /* Semantic feedback */
+  --status-ok: #7CD992;
+  --status-ok-soft: rgba(124, 217, 146, 0.14);
+  --status-err: #FF8A80;
+  --status-err-soft: rgba(255, 138, 128, 0.14);
+}
+
+:root[data-theme='day'] {
+  color-scheme: light;
+
+  /* Core palette */
+  --bg: #F2EFE9;
+  --surface: #FFFFFF;
+  --text: #10151F;
+  --muted: #4A5263;
+  --lamp: #9A5200;
+  --monitor: #1F5FA8;
+
+  /* Derived surfaces & borders */
+  --surface-subtle: rgba(255, 255, 255, 0.72);
+  --surface-hover: #FAF8F5;
+  --border: rgba(16, 21, 31, 0.12);
+  --border-strong: rgba(16, 21, 31, 0.26);
+  --lamp-soft: rgba(154, 82, 0, 0.1);
+  --lamp-border: rgba(154, 82, 0, 0.36);
+  --lamp-contrast: #FFFFFF;
+  --monitor-soft: rgba(31, 95, 168, 0.1);
+  --monitor-border: rgba(31, 95, 168, 0.36);
+  --header-scrolled: rgba(242, 239, 233, 0.94);
+
+  /* Semantic feedback */
+  --status-ok: #146C2E;
+  --status-ok-soft: rgba(20, 108, 46, 0.1);
+  --status-err: #B3261E;
+  --status-err-soft: rgba(179, 38, 30, 0.1);
+}
+
+:root {
+  /* Hero stays dark in both Night and Day themes */
+  --hero-bg: #10151F;
+  --hero-surface: #1B2434;
+  --hero-text: #F2EFE9;
+  --hero-muted: #A9B0BD;
+  --hero-lamp: #FFB866;
+  --hero-monitor: #7CB2F0;
+
+  /* Fluid typography */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-xl: clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.45rem + 1.4vw, 2.5rem);
+  --text-display: clamp(2.75rem, 7vw, 6.25rem);
+
+  /* Layout rhythm & grid */
+  --container-max: 1200px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-space: clamp(4.5rem, 9vw, 7.5rem);
+  --measure: 70ch;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Base Reset
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body, 'Instrument Sans', system-ui, -apple-system, sans-serif);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+p,
+ul,
+ol,
+figure,
+blockquote,
+pre {
+  margin: 0;
+}
+
+p,
+li {
+  max-width: var(--measure);
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace);
+}
+
+img,
+picture,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--monitor);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--lamp);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Layout Primitives (12-column grid, 1200px max)
+   -------------------------------------------------------------------------- */
+
+.container {
+  width: min(100% - (var(--gutter) * 2), var(--container-max));
+  margin-inline: auto;
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.section-block {
+  padding-block: var(--section-space);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

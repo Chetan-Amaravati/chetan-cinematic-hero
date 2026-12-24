@@ -17,6 +17,7 @@ lerna-debug.log*
 # local env files
 .env*.local
 .env.local
+!.env.example
 
 # Vercel deployment folder
 .vercel
